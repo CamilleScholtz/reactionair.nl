@@ -27,7 +27,7 @@ if [ "$PULL" -eq 1 ]; then
 fi
 
 # Install dependencies
-yarn install
+bun install
 
 # Set up trap to clean up build directory on interrupt
 trap 'rm -rf "/www/reactionair.nl/build"' INT TERM

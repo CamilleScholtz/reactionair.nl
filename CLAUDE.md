@@ -23,7 +23,7 @@ hugo server
 ### Production Build
 ```bash
 # Install dependencies
-yarn install
+bun install
 
 # Build site (production)
 hugo --cleanDestinationDir -d build
@@ -41,7 +41,7 @@ pagefind --site build
 
 The deploy.fish script:
 1. Optionally pulls latest changes from git
-2. Installs dependencies via yarn
+2. Installs dependencies via bun
 3. Builds Hugo site to temporary `/www/reactionair.nl/build` directory
 4. Atomically replaces `/www/reactionair.nl/public` with build output
 5. Generates Pagefind search index
