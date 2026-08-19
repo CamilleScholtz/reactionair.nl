@@ -91,6 +91,8 @@ pluralizeListTitles  = false
 			includes = ['https://admin.reactionair.nl/**', 'http://127.0.0.1:8000/**']
 
 [security]
+	[security.exec]
+		allow = ['^(dart-)?sass$', '^go$', '^git$', '^node$', '^postcss$', '^tailwindcss$']
 	[security.http]
 		mediaTypes = ['^audio/mpeg$']
 
