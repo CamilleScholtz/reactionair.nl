@@ -148,20 +148,39 @@
 					</div>
 
 					<div class="[&_.book]:absolute [&_.book]:right-[-10px] [&_.book]:top-5 [&_.book]:[transform:rotateY(-30deg)_rotateX(3deg)_scale(0.9)_rotateZ(-30deg)_translate(-80px,-30px)] [&_.book]:[transition:transform_0.6s] [&_.book-container:last-of-type_.book]:[transform:rotateY(-30deg)_rotateX(3deg)_scale(0.9)_rotateZ(-10deg)]">
-						{{ $book := index (where (site.GetPage "shop/products/boeken").RegularPages ".Title" "Terug naar de oorsprong") 0 }}
-						{{ partialCached "shop/products/book.html" (dict
-							"size"    "small"
-							"product" $book
-							"front"   .
-						) "small" $book.Params.id }}
+						{{ $books := slice }}
+						{{ with site.GetPage "shop/products/boeken" }}
+							{{ $books = .RegularPages }}
+						{{ end }}
 
-						{{ $book := index (where (site.GetPage "shop/products/boeken").RegularPages ".Title" site.Params.advert) 0 }}
-						{{ with $book.Resources.GetMatch "front.*" }}
-							{{ partialCached "shop/products/book.html" (dict
-								"size"    "small"
-								"product" $book
-								"front"   .
-							) "small" $book.Params.id }}
+						{{/* Show two books; fall back to whatever the shop has when the
+						     preferred titles are unavailable. */}}
+						{{ $preferred := slice "Terug naar de oorsprong" site.Params.advert }}
+						{{ $featured  := slice }}
+
+						{{ range $preferred }}
+							{{ with index (first 1 (where $books ".Title" .)) 0 }}
+								{{ $featured = $featured | append . }}
+							{{ end }}
+						{{ end }}
+
+						{{ range $books }}
+							{{ if lt (len $featured) 2 }}
+								{{ if not (in $featured .) }}
+									{{ $featured = $featured | append . }}
+								{{ end }}
+							{{ end }}
+						{{ end }}
+
+						{{ range first 2 $featured }}
+							{{ $book := . }}
+							{{ with .Resources.GetMatch "front.*" }}
+								{{ partialCached "shop/products/book.html" (dict
+									"size"    "small"
+									"product" $book
+									"front"   .
+								) "small" $book.Params.id }}
+							{{ end }}
 						{{ end }}
 					</div>
 				</a>

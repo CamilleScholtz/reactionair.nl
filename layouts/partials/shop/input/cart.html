@@ -37,8 +37,9 @@
 			{{ if not $.checkout }}
 				{{ if not $.out_of_stock }}
 					{{ range $i, $variant := $.variants }}
-						{{ $int := int .price }}
-						{{ $dec := sub .price $int }}
+						{{ $price := float .price }}
+						{{ $int   := int $price }}
+						{{ $dec   := sub $price (float $int) }}
 
 						€ {{ $int }}.<span class="decimals">{{ strings.TrimPrefix "0." (printf "%.2f" $dec) }}</span>
 
@@ -51,8 +52,9 @@
 				{{ end }}
 			{{ else }}
 				{{ if not .out_of_stock }}
-					{{ $int := int .price }}
-					{{ $dec := sub .price $int }}
+					{{ $price := float .price }}
+					{{ $int   := int $price }}
+					{{ $dec   := sub $price (float $int) }}
 
 					€ {{ $int }}.<span class="decimals">{{ strings.TrimPrefix "0." (printf "%.2f" $dec) }}</span>
 				{{ else }}

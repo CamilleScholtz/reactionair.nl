@@ -10,7 +10,7 @@ description: Een documentairereeks van De Reactionair over de staatkundige strom
 episodes:
   - deel: 1
     title: Het CDA en de christendemocratie
-    youtube: 6rCIu29lnuk
+    youtube: 4zqL0QXTsWg
     date: 2026-06-04
     duration: "" # TODO: speelduur, bijv. "48 min"
     synopsis: |
