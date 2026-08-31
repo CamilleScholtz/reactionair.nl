@@ -1,1 +1,1 @@
-deploy/alpine/deploy.sh
+deploy/freebsd/deploy.sh
