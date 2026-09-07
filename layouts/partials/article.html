@@ -6,8 +6,9 @@
 		"medium"   "gap-[15px] md:grid-cols-[1fr_1fr] md:h-[200px]"
 		"small"    "gap-[15px] h-[calc(80px+30px)] max-md:grid-cols-[auto_25%] md:grid-cols-[25%_auto]"
 		"micro"    "gap-[15px] md:grid-cols-[auto] md:h-[calc(80px+30px)]"
+		"card"     "[box-shadow:0px_10px_80px_-13px_var(--shadow-color)] grid-rows-[auto_1fr] h-full md:hover:[box-shadow:0px_15px_85px_-17px_var(--dark-shadow-color)]"
 	}}
-	class="grid bg-bg md:transition-[box-shadow,border] md:duration-100 {{ index $sizeClasses .size }} {{ cond (and (eq .size "micro") (isset . "author")) "md:grid-cols-[auto_80px]" "" }}"
+	class="grid bg-bg md:transition-[box-shadow,border] md:duration-100 {{ index $sizeClasses .size }} {{ cond (and (eq .size "micro") (isset . "author")) "md:grid-cols-[auto_80px]" "" }} {{ with .class }}{{ . }}{{ end }}"
 	x-data="{
 		init() {
 			let rect   = null;

@@ -1,0 +1,13 @@
+{{/* De thema's met hun tellingen, het huidige rood. Params: label, current. */}}
+{{ $items := slice }}
+{{ range site.Taxonomies.theme.ByCount }}
+	{{ $entry := . }}
+	{{ with .Page }}
+		{{ $items = $items | append (dict "text" (.Params.heading | default .Title) "url" .RelPermalink "n" (string $entry.Count)) }}
+	{{ end }}
+{{ end }}
+{{ partial "lists/rail-list.html" (dict
+	"label"   .label
+	"items"   $items
+	"current" .current
+) }}

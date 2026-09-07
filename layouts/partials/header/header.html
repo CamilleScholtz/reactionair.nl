@@ -1,9 +1,17 @@
+{{/*
+	De kop. Op desktop: een rij tabbladen op de grijze ondergrond, daaronder
+	het vel met het logo strak in de hoek, de naam en de leus, het zoekveld,
+	en de menubalk. Op mobiel: de smalle balk met logo,
+	naam en menuknop. De zoekfunctie draait op Pagefind.
+*/}}
+{{- $section := index (split (trim .Page.RelPermalink "/") "/") 0 -}}
+{{- $shop    := eq $section "winkel" -}}
+{{- $tab     := "items-center flex h-9 bg-bg font-sc text-[15.5px] tracking-[1px] lowercase text-text px-[18px] transition-colors duration-100 hover:text-accent" -}}
+{{- $item    := "font-sc text-[17px] tracking-[1.1px] lowercase px-[15px] pt-2.5 pb-2 whitespace-nowrap transition-colors duration-100 hover:text-accent" -}}
+{{- $on      := "bg-accent-bg text-accent" -}}
 <header
-	class="grid sticky top-0 transition-transform duration-150 z-[99] origin-top"
+	class="relative z-[99] md:mx-auto md:w-[var(--sheet-width)]"
 	x-data="{
-		hidden:     false,
-		lastScroll: 0,
-
 		pagefind:  null,
 		searching: false,
 		input:     '',
@@ -32,32 +40,6 @@
 				});
 				await this.pagefind.init();
 			});
-
-			$watch('hidden', (value) => {
-				if (!value) {
-					return;
-				}
-
-				this.searching = false;
-				this.input     = '';
-				this.matches   = [];
-			});
-		},
-
-		scroll() {
-			const scroll = window.scrollY;
-
-			if (scroll < 60) {
-				return this.hidden = false;
-			}
-
-			if (!this.hidden && scroll > this.lastScroll + 6) {
-				this.hidden = true;
-			} else if (this.hidden && scroll < this.lastScroll - 100) {
-				this.hidden = false;
-			}
-
-			this.lastScroll = scroll;
 		},
 
 		async search() {
@@ -73,206 +55,163 @@
 			this.matches = await Promise.all(search.results.slice(0, 10).map(r => r.data()));
 		}
 	}"
-	@scroll.window.throttle.25ms="scroll"
-	:class="!hidden || '-translate-y-full'"
 >
 	{{ with site.Params.alert }}
-		{{ if eq (index (split (trim $.Page.RelPermalink "/") "/") 0) "winkel" }}
+		{{ if $shop }}
 			<div class="bg-popup-bg border-b border-dashed border-popup-border text-accent italic text-center p-2.5">
 				{{ . }}
 			</div>
 		{{ end }}
 	{{ end }}
 
-	<div class="bg-bg border-b border-dashed border-border overflow-visible w-screen max-md:h-20">
-		<div class="md:flex md:h-[100px] md:justify-between md:mx-auto md:max-w-[var(--max-width)] md:w-full">
-			<a
-				href="/"
-				class="bg-[#A62F27] font-sc gap-[30px] text-text flex h-0 relative uppercase transition-all duration-200 max-md:text-[16px] max-md:tracking-[1.8px] max-md:leading-[80px] max-md:z-2 md:text-[20px]! md:tracking-[3px] md:leading-[100px]"
-				x-show="!hidden"
-				x-transition.opacity
-			>
-				<img
-					src="{{ "img/logo.svg" | relURL }}"
-					alt="Reactionair.nl"
-					class="max-md:!h-[100px] max-md:!w-[100px]"
-					style="width: 130px; height: 130px;"
-				>
+	{{/* ── Desktop ─────────────────────────────────────────────────── */}}
 
-				{{ if eq .Kind "home" }}
-					<h1 class="md:ml-7 leading-[unset]! text-[length:unset]!">Reactionair</h1>
-				{{ else }}
-					<span class="md:ml-7">Reactionair</span>
-				{{ end }}
-			</a>
+	{{/* Tabbladen op de ondergrond, rechts van het logo; het zoekveld rechts. */}}
+	<div class="max-md:hidden bg-ground items-end flex pl-[186px] pr-[var(--sheet-padding)] pt-2.5">
+		<nav class="items-end flex gap-1.5" aria-label="Diensten">
+			<a href="https://petjeaf.com/reactionair" target="_blank" class="{{ $tab }} !bg-popup-bg !text-accent">doneren</a>
+			<a href="/nieuwsbrief/" class="{{ $tab }}">nieuwsbrief</a>
+			<a href="/winkel/producten/boeken/" class="{{ $tab }}">boekenwinkel</a>
 
-			<span
-				class="flex justify-end relative max-md:mr-5 md:gap-2.5 md:mt-[calc((100px/2)-25px)]"
-				x-data="{ open: false }"
-				x-show="!hidden"
-				x-transition.opacity
-			>
-				<a
-					href="https://petjeaf.com/reactionair"
-					target="_blank"
-					class="items-center flex justify-center w-[50px] z-[1] max-md:hidden md:transition-opacity md:duration-100 md:delay-200 md:-mt-7"
-					:class="searching && 'md:!opacity-0 md:!transition-none'"
-					:style="{ opacity: searching ? 0 : 1 }"
-				>
-					<img
-						src="{{ "img/donate.svg" | relURL }}"
-						alt="Doneer"
-						style="width: 28px; height: 28px;"
-					>
-				</a>
-
-				{{ if ne (index (split (trim .Page.RelPermalink "/") "/") 0) "winkel" }}
-					<div class="absolute pointer-events-none max-md:right-[13px] max-md:top-12 md:right-[142px] md:top-10">
-						<span class="[animation:visible_3.8s_normal_both_1.2s] text-[#A62F27] text-sm italic font-bold -ml-10 absolute text-right [text-shadow:0_0_10px_var(--background-color)] top-[15px] scale-0">Steun<br>ons!</span>
-
-						<svg class="[filter:drop-shadow(0px_0px_10px_10px_var(--background-color))] h-10 mx-auto rotate-[260deg] w-10" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px" viewBox="0 0 43.1 85.9" xml:space="preserve">
-							<path class="fill-none stroke-[#A62F27] [stroke-dasharray:400] [stroke-dashoffset:400] [stroke-width:5] [animation:draw_4s_normal_both_1s]" d="M11.3,2.5c-5.8,5-8.7,12.7-9,20.3s2,15.1,5.3,22c6.7,14,18,25.8,31.7,33.1" />
-							<path stroke-linecap="round" class="fill-none stroke-[#A62F27] [stroke-dasharray:400] [stroke-dashoffset:400] [stroke-width:5] [animation:draw_4s_normal_both_1.5s]" d="M40.6,78.1C39,71.3,37.2,64.6,35.2,58" />
-							<path stroke-linecap="round" class="fill-none stroke-[#A62F27] [stroke-dasharray:400] [stroke-dashoffset:400] [stroke-width:5] [animation:draw_4s_normal_both_1.7s]" d="M39.8,78.5c-7.2,1.7-14.3,3.3-21.5,4.9" />
-						</svg>
-					</div>
-				{{ end }}
-
-				<a
-					href="/winkel/producten/boeken"
-					class="items-center flex justify-center w-[50px] z-[1] max-md:hidden md:transition-opacity md:duration-100 md:delay-200 md:-mt-6"
-					:class="searching && 'md:!opacity-0 md:!transition-none'"
-					:style="{ opacity: searching ? 0 : 1 }"
-				>
-					<img src="{{ "img/shop.svg" | relURL }}" alt="Winkel" style="width: 28px; height: 28px;">
-				</a>
-
-				{{ if ne (index (split (trim .Page.RelPermalink "/") "/") 0) "winkel" }}
-				{{ end }}
-
-				{{ if eq (index (split (trim .Page.RelPermalink "/") "/") 0) "winkel" }}
-					<a
-						href="/winkel/wagen"
-						class="items-center flex justify-center w-[50px] z-[1] max-md:-mt-2.5 max-md:z-10 md:transition-opacity md:duration-100 md:delay-200 md:-mt-6"
-						:class="searching && 'md:!opacity-0 md:!transition-none'"
-						:style="{ opacity: searching ? 0 : 1 }"
-					>
-						<img
-							src="{{ "img/cart.svg" | relURL }}"
-							alt="Winkelwagen"
-							style="width: 28px; height: 28px;"
-						>
-						<span
-							class="items-center bg-bg rounded-full [box-shadow:0_0_10px_9px_var(--background-color)] text-[#A62F27] flex text-[17px] h-[17px] justify-center absolute w-[17px] z-[1] max-md:ml-[22px] max-md:-mt-[45px] md:ml-7 md:-mt-7"
-							x-cloak
-							x-show="$store.cart.contents.length"
-							x-text="$store.cart.contents.reduce((total, variant) => total + variant.quantity, 0)"
-						></span>
-					</a>
-				{{ end }}
-
-				<span
-					class="cursor-pointer transition-transform duration-200 ease-in-out z-20 max-md:mt-[calc((80px/2)-14px)] md:hidden"
-					:style="{ transform: open ? 'rotateY(180deg)' : 'rotateY(0deg)' }"
-					@click="open = !open"
-				>
-					<img
-						src="{{ "img/menu.svg" | relURL }}"
-						alt="Menu"
-						style="width: 28px; height: 28px;"
-					>
-				</span>
-
-				<div
-					class="fixed w-screen backdrop-blur-[2px] max-md:h-[calc(100vh-81px)] max-md:top-[81px] md:hidden"
-					x-cloak
-					x-show="open"
-					x-transition.opacity.duration.400ms
-					@click="open = false"
-				></div>
-
-				<div
-					class="bg-popup-bg border-t border-dashed border-popup-border [box-shadow:0px_0px_200px_50px_var(--background-color)] h-[calc(100dvh-80px)] -mr-[50px] pr-[50px] fixed top-20 transition-all duration-200 ease-in-out right-0 w-[68vw] md:hidden"
-					x-cloak
-					x-show="open"
-					x-trap.noscroll.noautofocus="open"
-					x-transition:enter-start="opacity-0 translate-x-full"
-					x-transition:enter-end="opacity-100 translate-x-0"
-					x-transition:leave-start="opacity-100 translate-x-0"
-					x-transition:leave-end="opacity-0 translate-x-full"
-				>
-					<ul class="items-center grid h-full list-none p-0 text-center">
-						<a href="/winkel/producten/boeken/" class="items-center border-b border-dashed border-popup-border flex flex-col gap-2.5 h-[calc(100%-1px)] justify-center">
-							<img src="{{ "img/shop.svg" | relURL }}" alt="Winkel" style="width: 28px; height: 28px;">
-							<div class="!text-[#A62F27] italic text-lg">Winkel</div>
-						</a>
-						<a href="/doneren" class="items-center border-b border-dashed border-popup-border flex flex-col gap-2.5 h-[calc(100%-1px)] justify-center">
-							<img src="{{ "img/donate.svg" | relURL }}" alt="Doneer" style="width: 28px; height: 28px;">
-							<div class="!text-[#A62F27] italic text-lg">Doneren</div>
-						</a>
-						<a href="/zoeken" class="items-center flex flex-col gap-2.5 h-[calc(100%-1px)] justify-center">
-							<img src="{{ "img/search.svg" | relURL }}" alt="Zoeken" style="width: 28px; height: 28px;">
-							<div class="!text-[#A62F27] italic text-lg">Zoeken</div>
-						</a>
-					</ul>
-				</div>
-
-				<div class="max-md:hidden md:relative md:[transform:translateZ(0)]" x-ref="search">
-					<div x-trap="searching">
-						<input
-							class="bg-accent-bg px-[15px]"
-							type="search"
-							placeholder="Zoeken…"
-							autocomplete="off"
-							spellcheck="false"
-							x-model="input"
-							x-cloak
-							x-show="searching"
-							x-transition
-							@input.debounce.100ms="search"
-						>
-
-						<button
-							class="items-center !bg-transparent flex justify-center float-right [transform-style:preserve-3d] transition-transform duration-200 w-[50px] z-[100]"
-							:style="{ transform: searching ? 'rotateY(180deg)' : 'rotateY(0deg)' }"
-							@click.prevent="searching = !searching"
-						>
-							<img
-								src="{{ "img/search.svg" | relURL }}"
-								alt="Zoeken"
-								class="[backface-visibility:hidden] bg-bg"
-								style="width: 28px; height: 28px;"
-							>
-							<img
-								src="{{ "img/close.svg" | relURL }}"
-								alt="Sluiten"
-								class="[backface-visibility:hidden] bg-popup-bg [transform:rotateY(180deg)] p-[11px] absolute"
-								style="width: 28px; height: 28px;"
-							>
-						</button>
-					</div>
-
-					<div
-						class="bg-popup-bg text-left w-full z-[100]"
-						x-anchor.offset.-16="$refs.search"
+			{{ if $shop }}
+				<a href="/winkel/wagen" class="{{ $tab }}">
+					winkelwagen<span
+						class="text-accent ml-1.5"
 						x-cloak
-						x-show="matches.length > 0"
-					>
-						<div class="bg-popup-bg h-[18px] left-[calc(50%-9px)] absolute -top-[9px] rotate-45 w-[18px]"></div>
-						<ul class="max-h-[calc(100vh-114px)] overflow-y-scroll p-0 relative z-[2] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-							<template x-for="match in matches">
-								<a class="block border-b border-dashed border-popup-border p-5 last:border-b-0" :href="match.url">
-									<p class="italic !text-[16px]" x-html="match.meta.authors"></p>
-									<h2 class="!text-lg hyphens-auto !leading-[25px] mt-[5px] break-words" x-html="`<span class='font-semibold inline'>${match.meta.theme}<span class='font-normal ml-[5px] mr-2.5'>/</span></span>${match.meta.title}`">
-									</h2>
-								</a>
-							</template>
-						</ul>
-					</div>
-				</div>
-			</span>
+						x-show="$store.cart.contents.length"
+						x-text="'(' + $store.cart.contents.reduce((total, variant) => total + variant.quantity, 0) + ')'"
+					></span>
+				</a>
+			{{ end }}
+		</nav>
+
+		<div class="relative ml-auto" @click.outside="matches = []">
+			<form class="flex h-9" @submit.prevent="search">
+				<input
+					class="!float-none !h-9 !w-[230px] !mb-0 !px-3 !py-0 bg-accent-bg text-[15px]"
+					type="search"
+					placeholder="Zoeken…"
+					aria-label="Zoeken"
+					autocomplete="off"
+					spellcheck="false"
+					x-model="input"
+					@focus="searching = true"
+					@input.debounce.100ms="search"
+				>
+
+				<button class="!bg-accent-bg !h-9 !leading-none !px-0 grid place-items-center w-[38px]" type="submit" aria-label="Zoek">
+					<img src="{{ "img/search.svg" | relURL }}" alt="" style="width: 18px; height: 18px;">
+				</button>
+			</form>
+
+			<div
+				class="bg-popup-bg text-left absolute right-0 top-full mt-2 w-[380px] z-[100]"
+				x-cloak
+				x-show="matches.length > 0"
+			>
+				<ul class="max-h-[calc(100vh-114px)] overflow-y-scroll p-0 relative z-[2] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+					<template x-for="match in matches">
+						<a class="block border-b border-dashed border-popup-border p-5 last:border-b-0" :href="match.url">
+							<p class="italic !text-[16px]" x-html="match.meta.authors"></p>
+							<h2 class="!text-lg hyphens-auto !leading-[25px] mt-[5px] break-words" x-html="`<span class='font-semibold inline'>${match.meta.theme}<span class='font-normal ml-[5px] mr-2.5'>/</span></span>${match.meta.title}`">
+							</h2>
+						</a>
+					</template>
+				</ul>
+			</div>
 		</div>
 	</div>
 
-	{{ partial "header/utility.html" . }}
+	{{/* Het logo strak in de hoek van het vel, over de menubalk heen. */}}
+	<div class="max-md:hidden bg-bg relative items-center flex justify-between min-h-[130px] pl-[186px] pr-[var(--sheet-padding)]">
+		<a href="/" class="absolute left-0 top-0 z-[2] block w-[160px] h-[160px]" aria-label="Reactionair">
+			<img src="{{ "img/logo.svg" | relURL }}" alt="Reactionair.nl" class="w-full h-full">
+		</a>
+
+		<a href="/" class="text-text">
+			{{ if eq .Kind "home" }}
+				<h1 class="font-sc uppercase text-[32px] leading-none tracking-[5px]">Reactionair</h1>
+			{{ else }}
+				<span class="block font-sc uppercase text-[32px] leading-none tracking-[5px]">Reactionair</span>
+			{{ end }}
+
+			<span class="block italic text-muted text-[16.5px] mt-2">{{ site.Params.slogan }}</span>
+		</a>
+
+		<p class="italic text-[20px]">{{ site.Params.tagline }}</p>
+	</div>
+
+	<nav class="max-md:hidden bg-bg items-center flex border-y border-dashed border-border pl-[170px] pr-[var(--sheet-padding)]" aria-label="Hoofdmenu">
+		<a href="/artikelen/" class="{{ $item }}{{ if or (eq $section "artikelen") (eq $section "zoeken") }} {{ $on }}{{ end }}">artikelen</a>
+		<a href="/themas/" class="{{ $item }}{{ if eq $section "themas" }} {{ $on }}{{ end }}">thema's</a>
+		<a href="/columns/" class="{{ $item }}{{ if eq $section "columns" }} {{ $on }}{{ end }}">columns</a>
+		{{/* De podcast heeft nog geen eigen pagina; tot die er is wijst het
+		     menu naar het blok op de voorpagina. */}}
+		<a href="/auteurs/" class="{{ $item }}{{ if eq $section "auteurs" }} {{ $on }}{{ end }}">auteurs</a>
+		<a href="{{ with site.GetPage "de-reactie" }}{{ .RelPermalink }}{{ else }}/#de-reactie{{ end }}" class="{{ $item }}{{ if eq $section "de-reactie" }} {{ $on }}{{ end }}">podcast</a>
+	</nav>
+
+	{{/* ── Mobiel ──────────────────────────────────────────────────── */}}
+	<div class="md:hidden bg-bg border-b border-dashed border-border items-center flex h-20 justify-between">
+		<a href="/" class="items-center flex gap-[30px] font-sc uppercase text-text text-[16px] tracking-[1.8px] self-start h-[100px]">
+			<img src="{{ "img/logo.svg" | relURL }}" alt="Reactionair.nl" style="width: 100px; height: 100px;">
+			<span class="leading-[80px]">Reactionair</span>
+		</a>
+
+		<span class="items-center flex mr-5 relative" x-data="{ open: false }">
+			{{ if $shop }}
+				<a href="/winkel/wagen" class="items-center flex justify-center w-[50px] z-10" aria-label="Winkelwagen">
+					<img src="{{ "img/cart.svg" | relURL }}" alt="Winkelwagen" style="width: 28px; height: 28px;">
+					<span
+						class="items-center bg-bg rounded-full [box-shadow:0_0_10px_9px_var(--background-color)] text-[#A62F27] flex text-[17px] h-[17px] justify-center absolute w-[17px] z-[1] ml-[22px] -mt-[35px]"
+						x-cloak
+						x-show="$store.cart.contents.length"
+						x-text="$store.cart.contents.reduce((total, variant) => total + variant.quantity, 0)"
+					></span>
+				</a>
+			{{ end }}
+
+			<span
+				class="cursor-pointer transition-transform duration-200 ease-in-out z-20"
+				:style="{ transform: open ? 'rotateY(180deg)' : 'rotateY(0deg)' }"
+				@click="open = !open"
+			>
+				<img src="{{ "img/menu.svg" | relURL }}" alt="Menu" style="width: 28px; height: 28px;">
+			</span>
+
+			<div
+				class="fixed w-screen backdrop-blur-[2px] h-[calc(100vh-81px)] top-[81px] left-0"
+				x-cloak
+				x-show="open"
+				x-transition.opacity.duration.400ms
+				@click="open = false"
+			></div>
+
+			<div
+				class="bg-popup-bg border-t border-dashed border-popup-border [box-shadow:0px_0px_200px_50px_var(--background-color)] h-[calc(100dvh-80px)] -mr-[50px] pr-[50px] fixed top-20 transition-all duration-200 ease-in-out right-0 w-[68vw]"
+				x-cloak
+				x-show="open"
+				x-trap.noscroll.noautofocus="open"
+				x-transition:enter-start="opacity-0 translate-x-full"
+				x-transition:enter-end="opacity-100 translate-x-0"
+				x-transition:leave-start="opacity-100 translate-x-0"
+				x-transition:leave-end="opacity-0 translate-x-full"
+			>
+				<ul class="items-center grid h-full list-none p-0 text-center">
+					<a href="/winkel/producten/boeken/" class="items-center border-b border-dashed border-popup-border flex flex-col gap-2.5 h-[calc(100%-1px)] justify-center">
+						<img src="{{ "img/shop.svg" | relURL }}" alt="Winkel" style="width: 28px; height: 28px;">
+						<div class="!text-[#A62F27] italic text-lg">Winkel</div>
+					</a>
+					<a href="https://petjeaf.com/reactionair" target="_blank" class="items-center border-b border-dashed border-popup-border flex flex-col gap-2.5 h-[calc(100%-1px)] justify-center">
+						<img src="{{ "img/donate.svg" | relURL }}" alt="Doneer" style="width: 28px; height: 28px;">
+						<div class="!text-[#A62F27] italic text-lg">Doneren</div>
+					</a>
+					<a href="/zoeken" class="items-center flex flex-col gap-2.5 h-[calc(100%-1px)] justify-center">
+						<img src="{{ "img/search.svg" | relURL }}" alt="Zoeken" style="width: 28px; height: 28px;">
+						<div class="!text-[#A62F27] italic text-lg">Zoeken</div>
+					</a>
+				</ul>
+			</div>
+		</span>
+	</div>
 </header>

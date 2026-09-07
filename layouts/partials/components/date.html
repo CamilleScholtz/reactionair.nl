@@ -1,0 +1,14 @@
+{{/*
+	Datum in het huis-Nederlands: "5 september", met het jaar erbij als het
+	niet het lopende jaar is (of als "year" true wordt meegegeven).
+
+	Params:
+		date - time.Time (verplicht).
+		year - Jaar altijd tonen (optioneel).
+*/}}
+{{- $d    := .date -}}
+{{- $year := ne $d.Year now.Year -}}
+{{- if isset . "year" -}}
+	{{- $year = .year -}}
+{{- end -}}
+{{- $d.Day }} {{ lower (index hugo.Data.months (printf "%d" $d.Month)) }}{{ if $year }} {{ $d.Year }}{{ end -}}

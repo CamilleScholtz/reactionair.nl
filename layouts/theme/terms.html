@@ -1,0 +1,28 @@
+{{ define "main" }}
+	{{/* De thema's: elk onderwerp als blok met omschrijving, telling en het
+	     nieuwste artikel. */}}
+	{{ partial "lists/head.html" (dict
+		"kicker"      (printf "thema's<i>·</i>%d onderwerpen" (len .Pages))
+		"title"       .Title
+		"description" .Params.description
+	) }}
+
+	<div class="grid gap-[30px] mt-[26px] md:grid-cols-2">
+		{{ range site.Taxonomies.theme.ByCount }}
+			{{ with .Page }}
+			<div class="bg-accent-bg p-[22px_24px]">
+				<p class="font-sc uppercase text-[24px] tracking-[1px] leading-[1.1] [&_i]:font-serif [&_i]:italic [&_i]:text-[62%] [&_i]:tracking-normal [&_i]:lowercase"><a href="{{ .RelPermalink }}" class="text-text hover:text-accent">{{ .Params.heading | default .Title | safeHTML }}</a></p>
+				{{ with .Params.description }}<p class="italic text-muted !text-[15px] !leading-[1.45] mt-1.5">{{ . }}</p>{{ end }}
+
+				{{ with index .Pages 0 }}
+					{{ partial "components/label.html" (dict "text" "nieuwste" "size" "s" "class" "mt-3.5 !text-[13.5px]") }}
+					<p class="!text-[18px] !leading-[1.25] mt-0.5"><a href="{{ .RelPermalink }}" class="text-text hover:text-accent">{{ .Title | safeHTML }}</a></p>
+					{{ partial "components/byline.html" (dict "article" . "class" "!mt-0.5 !text-[13.5px]") }}
+				{{ end }}
+
+				<a href="{{ .RelPermalink }}" class="inline-block text-accent font-sc text-[15px] tracking-[0.5px] lowercase mt-3">alle {{ len .Pages }} artikelen →</a>
+			</div>
+			{{ end }}
+		{{ end }}
+	</div>
+{{ end }}

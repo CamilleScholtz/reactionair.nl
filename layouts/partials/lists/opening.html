@@ -1,0 +1,43 @@
+{{/*
+	Het nieuwste stuk bovenaan een lijst, klein gezet: kopregel, rode titel,
+	naamregel, chapeau, het beeld ernaast.
+
+	Params:
+		article - De pagina (verplicht).
+		kicker  - Tekst voor de datum, bv. "nieuwste column" (verplicht).
+*/}}
+{{- $a := .article -}}
+<article class="grid items-start gap-[30px] pt-6 md:grid-cols-[1fr_300px]">
+	<div>
+		<p class="font-sc text-[16px] tracking-[0.8px] text-muted lowercase">{{ .kicker }}<span class="text-border-solid mx-1.5">·</span>{{ partial "components/date.html" (dict "date" $a.Date "year" true) }}</p>
+
+		<h2 class="text-accent text-balance mt-1.5 max-md:text-[28px] md:text-[34px] md:leading-[1.08]">
+			<a href="{{ $a.RelPermalink }}">{{ $a.Title | safeHTML }}</a>
+		</h2>
+
+		{{ partial "components/byline.html" (dict "article" $a "class" "!mt-2") }}
+
+		{{ $chapeau := $a.Params.chapeau | default $a.Params.description | default ($a.Summary | plainify | truncate 200) }}
+		<p class="!text-[18px] !leading-[1.5] mt-3">{{ $chapeau | safeHTML }} <a href="{{ $a.RelPermalink }}" class="text-accent whitespace-nowrap">→</a></p>
+	</div>
+
+	{{ with $a.Resources.GetMatch "image.*" }}
+		{{ $anchor := "Smart" }}
+		{{ if isset .Params "anchor" }}
+			{{ $anchor = .Params.anchor }}
+		{{ end }}
+
+		{{ $1x := .Fill (printf "300x215 webp %s" $anchor) }}
+		{{ $2x := .Fill (printf "600x430 webp %s" $anchor) }}
+
+		<a href="{{ $a.RelPermalink }}" class="block">
+			{{ partial "components/article-image" (dict
+				"copyrightFree" $a.Params.copyrightFree
+				"image1x"       $1x
+				"image2x"       $2x
+				"alt"           ($a.Title | safeHTML)
+				"class"         "w-full aspect-[300/215] object-cover"
+			) }}
+		</a>
+	{{ end }}
+</article>

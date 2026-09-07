@@ -1,0 +1,19 @@
+{{/*
+	Artikelen in de beeldjeslijst van de voorpagina, gegroepeerd per maand
+	of per jaar, met een kopje per groep.
+
+	Params:
+		pages - De pagina's (verplicht).
+		by    - "month" (standaard) of "year".
+*/}}
+{{- $by := .by | default "month" -}}
+{{ range .pages.GroupByDate (cond (eq $by "year") "2006" "2006-1") }}
+	{{ $label := .Key }}
+	{{ if eq $by "month" }}
+		{{ $parts := split .Key "-" }}
+		{{ $label = printf "%s %s" (lower (index hugo.Data.months (index $parts 1))) (index $parts 0) }}
+	{{ end }}
+
+	{{ partial "components/label.html" (dict "text" $label "size" "grp" "class" "mt-[26px]") }}
+	{{ partial "home/verder.html" (dict "articles" .Pages) }}
+{{ end }}

@@ -10,6 +10,12 @@
 				async init() {
 					this.pagefind = await import('/pagefind/pagefind.js');
 					await this.pagefind.init();
+
+					const query = new URLSearchParams(window.location.search).get('q');
+					if (query) {
+						this.input = query;
+						this.search();
+					}
 				},
 
 				async search() {

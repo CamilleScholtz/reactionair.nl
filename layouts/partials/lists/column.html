@@ -1,0 +1,76 @@
+{{/* Een column: het nieuwste stuk als opening, de rest als gedateerde
+     regels per jaar; in de marge de columnist en de andere columns. */}}
+{{ $pages     := .Pages }}
+{{ $paginator := .Paginate $pages 20 }}
+{{ $columnist := "" }}
+{{ with index $pages 0 }}
+	{{ with index .Params.authors 0 }}
+		{{ $columnist = site.GetPage (printf "authors/%s" (urlize .)) }}
+	{{ end }}
+{{ end }}
+
+{{ partial "lists/head.html" (dict
+	"kicker"      (printf "column<i>·</i>%d stukken" (len $pages))
+	"title"       (.Params.heading | default .Title)
+	"description" .Params.description
+) }}
+
+<div class="grid md:grid-cols-[2.05fr_1fr] md:gap-[30px]">
+	<div class="min-w-0">
+		{{ if eq $paginator.PageNumber 1 }}
+			{{ with index $paginator.Pages 0 }}
+				{{ partial "lists/opening.html" (dict "article" . "kicker" "nieuwste column") }}
+			{{ end }}
+			{{ partial "lists/rows.html" (dict "pages" (after 1 $paginator.Pages) "all" $pages "noun" "stukken") }}
+		{{ else }}
+			{{ partial "lists/rows.html" (dict "pages" $paginator.Pages "all" $pages "noun" "stukken") }}
+		{{ end }}
+
+		{{ partial "lists/pager.html" (dict "paginator" $paginator "noun" "columns") }}
+	</div>
+
+	<aside class="min-w-0 max-md:border-t max-md:border-dashed max-md:border-border max-md:mt-8 md:border-l md:border-dashed md:border-border md:pl-[30px]">
+		{{ with $columnist }}
+			<div class="bg-accent-bg mt-[26px] p-[20px_22px]">
+				<div class="items-center flex gap-4">
+					{{ with .Resources.GetMatch "image.*" }}
+						{{ $image := .Fill "192x192 webp" }}
+						<img class="flex-none w-[80px] h-[80px] object-cover [filter:var(--author-filter)]" src="{{ $image.RelPermalink }}" alt="{{ $.Title }}" loading="lazy">
+					{{ end }}
+					<div class="min-w-0">
+						{{ partial "components/label.html" (dict "text" "de columnist" "size" "s") }}
+						<p class="!text-[22px] !leading-[1.15] mt-1"><a href="{{ .RelPermalink }}" class="text-text hover:text-accent">{{ .Title | safeHTML }}</a></p>
+						{{ with .Params.keyword }}<p class="italic text-muted !text-[15px]">{{ . }}</p>{{ end }}
+					</div>
+				</div>
+				{{ with .Params.description }}<p class="!text-[15px] !leading-[1.45] mt-3">{{ . | truncate 160 }}</p>{{ end }}
+				<a href="{{ .RelPermalink }}" class="inline-block text-accent font-sc text-[15px] tracking-[0.5px] lowercase mt-3">alle {{ len .Pages }} artikelen →</a>
+			</div>
+		{{ end }}
+
+		{{/* De andere columns, met wie ze schrijft. */}}
+		{{ $others := slice }}
+		{{ range site.Taxonomies.column.ByCount }}
+			{{ with .Page }}
+				{{ if ne .Title $.Title }}
+					{{ $who := "" }}
+					{{ with index .Pages 0 }}{{ $who = delimit .Params.authors ", " }}{{ end }}
+					{{ $others = $others | append (dict "text" .Title "url" .RelPermalink "n" $who) }}
+				{{ end }}
+			{{ end }}
+		{{ end }}
+		{{ partial "lists/rail-list.html" (dict "label" "andere columns" "items" $others) }}
+
+		{{/* De thema's waarin deze column verscheen. */}}
+		{{ $themes := slice }}
+		{{ range site.Taxonomies.theme }}
+			{{ with .Page }}
+				{{ $n := len (where $pages "Params.theme" .Title) }}
+				{{ if gt $n 0 }}
+					{{ $themes = $themes | append (dict "text" (.Params.heading | default .Title) "url" .RelPermalink "n" (string $n) "count" $n) }}
+				{{ end }}
+			{{ end }}
+		{{ end }}
+		{{ partial "lists/rail-list.html" (dict "label" "per thema" "items" (sort $themes "count" "desc")) }}
+	</aside>
+</div>

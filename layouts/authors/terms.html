@@ -1,0 +1,39 @@
+{{ define "main" }}
+	{{/* De auteurs: echte namen eerst, dan de pseudoniemen, als rol met
+	     portret, naam, trefwoord en telling. */}}
+	{{ $real := (where .Pages "Params.pseudonym" false).ByTitle }}
+	{{ $pseu := (where .Pages "Params.pseudonym" true).ByTitle }}
+	{{ $n    := 0 }}
+	{{ range .Pages }}{{ if gt (len .Pages) 0 }}{{ $n = add $n 1 }}{{ end }}{{ end }}
+
+	{{ partial "lists/head.html" (dict
+		"kicker"      (printf "auteurs<i>·</i>%d schrijvers" $n)
+		"title"       .Title
+		"description" .Params.description
+	) }}
+
+	{{ range $group := slice (dict "label" "auteurs" "pages" $real) (dict "label" "pseudoniemen" "pages" $pseu) }}
+		{{ partial "components/label.html" (dict "text" $group.label "size" "grp" "class" "mt-[26px]") }}
+
+		<div class="grid gap-[26px_30px] mt-[18px] md:grid-cols-3">
+			{{ range $group.pages }}
+				{{ if gt (len .Pages) 0 }}
+					{{ $count := len .Pages }}
+					<a href="{{ .RelPermalink }}" class="group grid items-center gap-4 grid-cols-[96px_1fr]">
+						{{ with .Resources.GetMatch "image.*" }}
+							{{ $image := .Fill "192x192 webp" }}
+							<img class="w-[96px] h-[96px] object-cover [filter:var(--author-filter)]" src="{{ $image.RelPermalink }}" alt="" loading="lazy">
+						{{ else }}
+							<span class="block w-[96px] h-[96px] bg-accent-bg"></span>
+						{{ end }}
+						<span class="min-w-0">
+							<span class="block font-sc text-text text-[18px] tracking-[0.3px] leading-[1.15] transition-colors duration-100 group-hover:text-accent">{{ .Title | safeHTML }}</span>
+							{{ with .Params.keyword }}<span class="block italic text-muted text-[15px] mt-0.5">{{ . }}</span>{{ end }}
+							<span class="block font-sc text-accent text-[13px] tracking-[0.8px] lowercase mt-1.5">{{ $count }} {{ cond (eq $count 1) "artikel" "artikelen" }}</span>
+						</span>
+					</a>
+				{{ end }}
+			{{ end }}
+		</div>
+	{{ end }}
+{{ end }}

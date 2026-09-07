@@ -1,0 +1,40 @@
+{{ define "main" }}
+	{{/* De columns: elke rubriek als blok met columnist, omschrijving en het
+	     nieuwste stuk. */}}
+	{{ partial "lists/head.html" (dict
+		"kicker"      (printf "columns<i>·</i>%d rubrieken" (len .Pages))
+		"title"       .Title
+		"description" .Params.description
+	) }}
+
+	<div class="grid gap-[30px] mt-[26px] md:grid-cols-2">
+		{{ range site.Taxonomies.column.ByCount }}
+			{{ $column := .Page }}
+			{{ with index $column.Pages 0 }}
+				{{ $latest := . }}
+				{{ $who := "" }}
+				{{ with index .Params.authors 0 }}{{ $who = site.GetPage (printf "authors/%s" (urlize .)) }}{{ end }}
+
+				<div class="bg-accent-bg grid items-start gap-[18px] p-[22px_24px] md:grid-cols-[96px_1fr]">
+					{{ with $who }}
+						{{ with .Resources.GetMatch "image.*" }}
+							{{ $image := .Fill "192x192 webp" }}
+							<img class="w-[96px] h-[96px] object-cover [filter:var(--author-filter)]" src="{{ $image.RelPermalink }}" alt="" loading="lazy">
+						{{ end }}
+					{{ end }}
+
+					<div class="min-w-0">
+						<p class="font-sc uppercase text-[24px] tracking-[1px] leading-[1.1] [&_i]:font-serif [&_i]:italic [&_i]:text-[62%] [&_i]:tracking-normal [&_i]:lowercase"><a href="{{ $column.RelPermalink }}" class="text-text hover:text-accent">{{ $column.Params.heading | default $column.Title | safeHTML }}</a></p>
+						{{ with $column.Params.description }}<p class="italic text-muted !text-[15px] !leading-[1.45] mt-1.5">{{ . }}</p>{{ end }}
+
+						{{ partial "components/label.html" (dict "text" "nieuwste" "size" "s" "class" "mt-3.5 !text-[13.5px]") }}
+						<p class="!text-[18px] !leading-[1.25] mt-0.5"><a href="{{ $latest.RelPermalink }}" class="text-text hover:text-accent">{{ $latest.Title | safeHTML }}</a></p>
+						{{ partial "components/byline.html" (dict "article" $latest "rubric" false "class" "!mt-0.5 !text-[13.5px]") }}
+
+						<a href="{{ $column.RelPermalink }}" class="inline-block text-accent font-sc text-[15px] tracking-[0.5px] lowercase mt-3">alle {{ len $column.Pages }} stukken →</a>
+					</div>
+				</div>
+			{{ end }}
+		{{ end }}
+	</div>
+{{ end }}

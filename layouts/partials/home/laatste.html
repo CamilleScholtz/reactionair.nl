@@ -1,0 +1,64 @@
+{{/*
+	De inhoudskolom: de nieuwste artikelen per thema, dan het steunblok, dan
+	de columns. Naar het "sommaire" van Le Monde diplomatique: geen eigen
+	kop, per stuk de titel met daaronder de naamregel.
+
+	Params:
+		articles - Pool van recente artikelen, nieuwste eerst (verplicht).
+		themes   - Thematitels in volgorde (verplicht).
+		columns  - Columntitels in volgorde (verplicht).
+*/}}
+{{/* Geen kop boven de kolom; het eerste rubriekskopje verliest zijn
+     bovenmarge zodat de kolom gelijk begint met het openingsartikel. */}}
+<div class="[&>a:first-child>p]:mt-0">
+	{{ range .themes }}
+		{{ $theme := . }}
+		{{ $items := first 3 (where $.articles "Params.theme" $theme) }}
+
+		{{ with $items }}
+			{{ with site.GetPage (printf "theme/%s" (urlize $theme)) }}
+				<a href="{{ .RelPermalink }}" class="block text-text hover:text-accent">
+					{{ partial "components/label.html" (dict "text" (.Params.heading | default $theme) "size" "grp") }}
+				</a>
+			{{ end }}
+
+			<ul class="list-none m-0 p-0">
+				{{ range $items }}
+					<li class="pt-[9px]">
+						<a href="{{ .RelPermalink }}" class="block text-text text-[17.5px] leading-[1.25] transition-colors duration-100 hover:text-accent">{{ .Title | safeHTML }}</a>
+
+						{{ partial "components/byline.html" (dict
+							"article" .
+							"class"   "!mt-0.5 !text-[13.5px]"
+						) }}
+					</li>
+				{{ end }}
+			</ul>
+		{{ end }}
+	{{ end }}
+
+	<a href="/artikelen/" class="inline-block text-accent font-sc text-[15px] tracking-[0.5px] lowercase mt-3">alle artikelen →</a>
+
+	{{ partial "home/support.html" (dict "class" "mt-[30px]") }}
+
+	{{/* De vaste rubrieken, met de columnist erbij: die halen we uit het
+	     laatste stuk in de rubriek. */}}
+	<a href="/columns/" class="block text-text hover:text-accent">
+		{{ partial "components/label.html" (dict "text" "columns" "size" "grp") }}
+	</a>
+
+	<ul class="list-none m-0 p-0">
+		{{ range .columns }}
+			{{ $column := . }}
+			{{ with site.GetPage (printf "column/%s" (urlize $column)) }}
+				<li class="pt-[9px]">
+					<a href="{{ .RelPermalink }}" class="block text-text text-[17.5px] leading-[1.25] transition-colors duration-100 hover:text-accent">{{ .Title | safeHTML }}</a>
+
+					{{ with index (where site.RegularPages "Params.column" $column) 0 }}
+						<p class="font-sc text-[13.5px] leading-[1.35] tracking-[0.3px] text-text mt-0.5">{{ delimit .Params.authors ", " " & " }}</p>
+					{{ end }}
+				</li>
+			{{ end }}
+		{{ end }}
+	</ul>
+</div>

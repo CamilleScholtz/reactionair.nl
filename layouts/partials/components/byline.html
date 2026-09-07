@@ -1,0 +1,31 @@
+{{/*
+	Naamregel onder een titel, naar het voorbeeld van de Diplo: eerst de
+	rubriek in rood, dan de auteur in kleine kapitalen, dan de datum gedempt.
+
+		lemm's pen • Robert Lemm, 31 augustus
+
+	Params:
+		article - De artikelpagina (verplicht).
+		rubric  - Rubriek (column) tonen. Standaard true.
+		year    - Jaar altijd tonen.
+		extra   - Tekst achter de datum, bv. de leestijd.
+		class   - Extra klassen.
+*/}}
+{{- $a      := .article -}}
+{{- $rubric := true -}}
+{{- if isset . "rubric" -}}
+	{{- $rubric = .rubric -}}
+{{- end -}}
+<p class="font-sc text-[14.5px] leading-[1.35] tracking-[0.3px] text-muted mt-1.5 {{ .class | default "" }}">
+	{{- if and $rubric $a.Params.column -}}
+		{{- with site.GetPage (printf "column/%s" (urlize $a.Params.column)) -}}
+			<a href="{{ .RelPermalink }}" class="text-accent lowercase tracking-[0.9px]">{{ .Params.keyword }}</a><span class="mx-[5px]">•</span>
+		{{- end -}}
+	{{- end -}}
+	{{- $date := dict "date" $a.Date -}}
+	{{- if isset . "year" -}}
+		{{- $date = merge $date (dict "year" .year) -}}
+	{{- end -}}
+	<span class="text-text">{{ delimit $a.Params.authors ", " " & " }}</span>, {{ partial "components/date.html" $date -}}
+	{{- with .extra }}<span class="mx-[5px]">·</span>{{ . }}{{ end -}}
+</p>

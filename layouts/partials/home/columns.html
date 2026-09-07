@@ -1,0 +1,42 @@
+{{/*
+	De vaste rubrieken naast elkaar: rubriekskop in kleine kapitalen, het
+	laatste stuk met naamregel, daaronder twee eerdere titels.
+
+	Params:
+		columns - Columntitels in volgorde (verplicht).
+*/}}
+<section class="grid max-md:gap-[26px] md:grid-cols-4 md:gap-[30px] md:[&>*+*]:border-l md:[&>*+*]:border-dashed md:[&>*+*]:border-border md:[&>*+*]:pl-[30px]">
+	{{ range .columns }}
+		{{ $column := . }}
+		{{ $pages  := where site.RegularPages "Params.column" $column }}
+
+		{{ with site.GetPage (printf "column/%s" (urlize $column)) }}
+			<div>
+				{{/* De rubriekskop van de column zelf, met de cursieve lidwoorden;
+				     de namen houden hun kapitaal: "de pen van Lemm", niet "lemm". */}}
+				<a href="{{ .RelPermalink }}" class="block text-text hover:text-accent">
+					{{ partial "components/label.html" (dict "text" (.Params.heading | default .Title) "size" "s" "class" "!normal-case [&_i]:lowercase") }}
+				</a>
+
+				{{ with index $pages 0 }}
+					<h4 class="text-[19px] leading-[1.25] mt-1">
+						<a href="{{ .RelPermalink }}" class="text-text hover:text-accent">{{ .Title | safeHTML }}</a>
+					</h4>
+
+					{{ partial "components/byline.html" (dict
+						"article" .
+						"rubric"  false
+					) }}
+				{{ end }}
+
+				<ul class="list-none m-0 p-0 mt-1.5">
+					{{ range first 2 (after 1 $pages) }}
+						<li class="relative text-[17px] leading-[1.35] pl-4 pt-1.5 before:content-['–'] before:absolute before:left-0 before:text-accent">
+							<a href="{{ .RelPermalink }}" class="text-text hover:text-accent">{{ .Title | safeHTML }}</a>
+						</li>
+					{{ end }}
+				</ul>
+			</div>
+		{{ end }}
+	{{ end }}
+</section>

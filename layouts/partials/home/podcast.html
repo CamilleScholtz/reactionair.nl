@@ -1,0 +1,114 @@
+{{/*
+	De Reactie, de podcast. Leest de pagina "de-reactie" als die bestaat, met
+	in de voorbelasting:
+
+		description: Korte omschrijving.
+		subscribe:   { Spotify: url, Apple Podcasts: url, RSS: url }
+		episodes:    - { title, guest, date, duration, url }   (nieuwste eerst)
+
+	Zolang er geen afleveringen zijn toont het blok "binnenkort", zoals de
+	poort in sections.html dat deed.
+*/}}
+{{ $page     := site.GetPage "de-reactie" }}
+{{ $episodes := slice }}
+{{ with $page }}
+	{{ with .Params.episodes }}
+		{{ $episodes = . }}
+	{{ end }}
+{{ end }}
+
+{{/* Golfvorm naar het voorbeeld van de speler bij artikelen: bogen om en om
+     boven en onder de lijn. Het afgespeelde deel in de accentkleur. */}}
+{{ $heights := slice 8 12 17 14 19 20 15 10 16 19 13 9 12 17 20 15 11 14 18 12 9 13 16 10 8 12 17 14 19 20 15 10 16 19 13 9 12 17 20 15 }}
+{{ $played  := cond (gt (len $episodes) 0) 14 0 }}
+
+<section id="de-reactie" class="bg-accent-bg grid items-start scroll-mt-6 max-md:gap-6 max-md:p-5 md:gap-[30px] md:grid-cols-[190px_1fr] md:p-[24px_28px_26px]" data-pagefind-ignore="all">
+	<div>
+		<span class="block text-accent mb-3 w-[52px] h-[52px] [&>svg]:w-full [&>svg]:h-full">
+			{{ partial "icons/microphone.html" . }}
+		</span>
+
+		{{ partial "components/label.html" (dict "text" "de reactie" "size" "h") }}
+
+		<p class="italic text-[17.5px] leading-[1.35] mt-1.5">Gesprekken over traditie en tegenwicht.</p>
+
+		<p class="text-[15.5px] leading-[1.45] mt-1.5">
+			{{- with $page }}{{ .Params.description }}{{ else }}De podcast van Reactionair: gesprekken met onze auteurs over hun werk en de wereld erachter.{{ end -}}
+		</p>
+
+		{{ with $page }}
+			{{ with .Params.subscribe }}
+				{{ $subscribe := . }}
+				<p class="font-sc text-[14px] leading-[1.6] tracking-[0.6px] text-muted lowercase mt-4">
+					abonneren:
+					{{ $i := 0 }}
+					{{ range $name, $url := $subscribe }}
+						{{- if $i }}<span class="text-border-solid mx-1.5">|</span>{{ end -}}
+						<a href="{{ $url }}" target="_blank" class="text-accent">{{ $name }}</a>
+						{{- $i = add $i 1 -}}
+					{{- end }}
+				</p>
+			{{ end }}
+		{{ end }}
+	</div>
+
+	<div>
+		{{ with $episodes }}
+			{{ $latest := index . 0 }}
+
+			{{ partial "components/label.html" (dict "text" "nieuwste aflevering" "size" "s") }}
+
+			<h3 class="text-[22.5px] leading-[1.18] mt-1">
+				<a href="{{ $latest.url | default $page.RelPermalink }}" class="text-text hover:text-accent">{{ $latest.title }}</a>
+			</h3>
+
+			<p class="font-sc text-[14.5px] leading-[1.35] tracking-[0.3px] text-muted mt-1.5">
+				met <span class="text-text">{{ $latest.guest }}</span>, {{ partial "components/date.html" (dict "date" (time.AsTime $latest.date)) }}
+				<span class="mx-[5px]">·</span>{{ $latest.duration }} minuten
+			</p>
+		{{ else }}
+			{{ partial "components/label.html" (dict "text" "binnenkort" "size" "s") }}
+
+			<h3 class="text-[22.5px] leading-[1.18] mt-1">De eerste aflevering is in de maak.</h3>
+
+			<p class="text-[15.5px] leading-[1.45] mt-1.5">Op de hoogte blijven? Schrijf u in voor de <a href="/nieuwsbrief/" class="italic">nieuwsbrief</a>.</p>
+		{{ end }}
+
+		<div class="items-center flex gap-3.5 mt-3.5 {{ if not $episodes }}opacity-60{{ end }}">
+			<a href="{{ with $episodes }}{{ (index . 0).url | default $page.RelPermalink }}{{ else }}/nieuwsbrief/{{ end }}" class="relative flex-none border-2 border-accent rounded-full w-[42px] h-[42px] after:content-[''] after:absolute after:left-[14px] after:top-[11px] after:border-l-[14px] after:border-l-accent after:border-y-[8px] after:border-y-transparent" aria-label="Afspelen"></a>
+
+			<div class="flex-1 min-w-0">
+			<svg class="block w-full h-11" viewBox="0 0 400 44" preserveAspectRatio="none" aria-hidden="true">
+				{{ range $i, $h := $heights }}
+					{{ $x   := mul $i 10 }}
+					{{ $up  := eq (mod $i 2) 0 }}
+					{{ $y   := cond $up (sub 22 $h) (add 22 $h) }}
+					<path d="M{{ $x }} 22 L{{ $x }} {{ $y }} A5 5 0 0 {{ cond $up 1 0 }} {{ add $x 10 }} {{ $y }} L{{ add $x 10 }} 22" fill="none" stroke-width="4" stroke="{{ if lt $i $played }}var(--accent-color){{ else }}var(--popup-border-color){{ end }}"/>
+				{{ end }}
+			</svg>
+			</div>
+
+			<span class="font-sc text-[13.5px] tracking-[0.5px] text-muted whitespace-nowrap">
+				{{- with $episodes }}0:00 / {{ (index . 0).duration }}:00{{ else }}– : –{{ end -}}
+			</span>
+		</div>
+
+		{{ with $episodes }}
+			{{ with first 2 (after 1 .) }}
+				<ul class="list-none m-0 p-0 border-t border-dashed border-border mt-4">
+					{{ range . }}
+						<li class="border-b border-dashed border-border py-2.5">
+							<a href="{{ .url | default $page.RelPermalink }}" class="block text-text text-[18.5px] leading-[1.25] hover:text-accent">{{ .title }}</a>
+							<p class="font-sc text-[13.5px] leading-[1.35] tracking-[0.3px] text-muted mt-0.5">
+								met <span class="text-text">{{ .guest }}</span>, {{ partial "components/date.html" (dict "date" (time.AsTime .date)) }}
+								<span class="mx-[5px]">·</span>{{ .duration }} minuten
+							</p>
+						</li>
+					{{ end }}
+				</ul>
+			{{ end }}
+
+			<a href="{{ $page.RelPermalink }}" class="inline-block text-accent font-sc text-[15px] tracking-[0.5px] lowercase mt-3">alle afleveringen →</a>
+		{{ end }}
+	</div>
+</section>

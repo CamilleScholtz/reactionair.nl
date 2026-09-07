@@ -1,0 +1,16 @@
+{{/*
+	Bladzijden in kleine kapitalen: nieuwer links, de telling in het midden,
+	ouder rechts.
+
+	Params:
+		paginator - De paginator (verplicht).
+		noun      - Wat gebladerd wordt, bv. "artikelen" (verplicht).
+*/}}
+{{- $p := .paginator -}}
+{{ if gt $p.TotalPages 1 }}
+	<nav class="items-center grid border-t border-dashed border-border font-sc text-muted lowercase mt-[34px] pt-3.5 text-[15.5px] tracking-[0.8px] max-md:gap-1 max-md:text-center md:grid-cols-[1fr_auto_1fr]" aria-label="Bladzijden">
+		<span class="md:text-left">{{ if $p.HasPrev }}<a href="{{ $p.Prev.URL }}" class="text-accent">← nieuwere {{ .noun }}</a>{{ end }}</span>
+		<span class="text-center">pagina <span class="text-text">{{ $p.PageNumber }}</span> van {{ $p.TotalPages }}</span>
+		<span class="md:text-right">{{ if $p.HasNext }}<a href="{{ $p.Next.URL }}" class="text-accent">oudere {{ .noun }} →</a>{{ end }}</span>
+	</nav>
+{{ end }}

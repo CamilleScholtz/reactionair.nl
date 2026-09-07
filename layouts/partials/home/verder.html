@@ -1,0 +1,49 @@
+{{/*
+	"Verder lezen": de volgende artikelen als smalle beeldjes met titel,
+	naamregel en ondertitel ernaast.
+
+	Params:
+		articles - De pagina's (verplicht).
+*/}}
+<div class="grid gap-[18px_30px] mt-4 md:grid-cols-2">
+	{{ range .articles }}
+		{{ $a := . }}
+		<div class="items-start flex gap-3.5">
+			{{ with .Resources.GetMatch "image.*" }}
+				{{ $anchor := "Smart" }}
+				{{ if isset .Params "anchor" }}
+					{{ $anchor = .Params.anchor }}
+				{{ end }}
+
+				{{ $1x := .Fill (printf "78x104 webp %s" $anchor) }}
+				{{ $2x := .Fill (printf "156x208 webp %s" $anchor) }}
+
+				<a href="{{ $a.RelPermalink }}" class="block flex-none">
+					{{ partial "components/article-image" (dict
+						"copyrightFree" $a.Params.copyrightFree
+						"image1x"       $1x
+						"image2x"       $2x
+						"alt"           ($a.Title | safeHTML)
+						"class"         "w-[78px] h-[104px] object-cover"
+						"lazy"          true
+					) }}
+				</a>
+			{{ end }}
+
+			<div class="min-w-0">
+				<h4 class="text-[20px] leading-[1.2]">
+					<a href="{{ .RelPermalink }}" class="text-text transition-colors duration-100 hover:text-accent">{{ .Title | safeHTML }}</a>
+				</h4>
+
+				{{ partial "components/byline.html" (dict
+					"article" .
+					"class"   "!mt-1"
+				) }}
+
+				{{ with .Params.subtitle }}
+					<p class="text-[15.5px] leading-[1.45] mt-1.5">{{ . | safeHTML }}</p>
+				{{ end }}
+			</div>
+		</div>
+	{{ end }}
+</div>

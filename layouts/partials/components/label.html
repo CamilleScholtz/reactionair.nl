@@ -1,0 +1,25 @@
+{{/*
+	Kopje in kleine kapitalen, in onderkast zoals de rubriekskoppen van Le
+	Monde diplomatique ("en kiosques :").
+
+	Params:
+		text  - Tekst (verplicht, mag HTML bevatten).
+		size  - "h" (kop), "s" (klein, gedempt) of "grp" (groepskop met lijn).
+		tag   - h2, h3 of p. Standaard h3 voor "h", anders p.
+		class - Extra klassen.
+*/}}
+{{- $size  := .size | default "h" -}}
+{{- $tag   := .tag | default (cond (eq $size "h") "h3" "p") -}}
+{{- $sizes := dict
+	"h"   "text-[23px] tracking-[1.6px]"
+	"s"   "text-[16px] tracking-[1.4px] text-muted [&_i]:text-[14.5px]"
+	"grp" "text-[16px] tracking-[1.4px] text-muted [&_i]:text-[14.5px] border-b border-dashed border-border pb-[5px] mt-[22px]"
+-}}
+{{- $class := printf "font-sc lowercase leading-[1.2] font-normal [&_i]:font-serif [&_i]:italic [&_i]:tracking-normal %s %s" (index $sizes $size) (.class | default "") | strings.TrimSpace -}}
+{{- if eq $tag "h2" -}}
+	<h2 class="{{ $class }}">{{ .text | safeHTML }}</h2>
+{{- else if eq $tag "h3" -}}
+	<h3 class="{{ $class }}">{{ .text | safeHTML }}</h3>
+{{- else -}}
+	<p class="{{ $class }}">{{ .text | safeHTML }}</p>
+{{- end -}}

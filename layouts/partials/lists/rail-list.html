@@ -1,0 +1,28 @@
+{{/*
+	Een lijstje in de marge: naam links, telling of toevoeging rechts.
+
+	Params:
+		label - Kopje (verplicht).
+		items - Slice van dicts met "text" (mag HTML zijn), "url" (optioneel)
+		        en "n" (optioneel) (verplicht).
+		current - Tekst van het huidige item, dat rood en zonder link staat.
+		more    - Dict met "text" en "url" voor een slotlink (optioneel).
+*/}}
+{{ partial "components/label.html" (dict "text" .label "size" "grp" "class" "mt-6") }}
+
+<ul class="list-none m-0 p-0">
+	{{ range .items }}
+		<li class="items-baseline flex gap-3 justify-between pt-2 text-[17px] leading-[1.3]{{ if eq .text $.current }} text-accent{{ end }}">
+			{{ if and .url (ne .text $.current) }}
+				<a href="{{ .url }}" class="text-text hover:text-accent [&_i]:font-serif [&_i]:italic">{{ .text | safeHTML }}</a>
+			{{ else }}
+				<span class="[&_i]:font-serif [&_i]:italic">{{ .text | safeHTML }}</span>
+			{{ end }}
+			{{ with .n }}<span class="font-sc text-[13.5px] tracking-[0.6px] text-muted whitespace-nowrap">{{ . }}</span>{{ end }}
+		</li>
+	{{ end }}
+</ul>
+
+{{ with .more }}
+	<a href="{{ .url }}" class="inline-block text-accent font-sc text-[15px] tracking-[0.5px] lowercase mt-3">{{ .text }} →</a>
+{{ end }}

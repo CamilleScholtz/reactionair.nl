@@ -30,6 +30,13 @@
 			{{ $comments = .context.Params.comments }}
 		{{ end }}
 
+		{{ if not .review }}
+			{{ partial "components/label.html" (dict "text" "reacties" "size" "h" "class" "mb-4") }}
+			{{ if not $comments }}
+				<p class="italic text-muted !text-[17px] mb-4" x-show="!commented">Nog geen reacties. Deel als eerste uw gedachten.</p>
+			{{ end }}
+		{{ end }}
+
 		{{ range $comments }}
 			{{ partial "comments/comment.html" (dict
 				"context" .

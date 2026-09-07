@@ -1,0 +1,30 @@
+{{/*
+	"Over de auteur", onder een artikel: portret, naam, trefwoord en
+	beschrijving van de auteurspagina.
+
+	Params:
+		author - De auteurspagina (verplicht).
+*/}}
+{{- $a := .author -}}
+<aside class="bg-accent-bg grid items-start max-md:gap-5 max-md:p-5 md:gap-[26px] md:grid-cols-[120px_1fr] md:p-[24px_28px]">
+	{{ with $a.Resources.GetMatch "image.*" }}
+		{{ $image := .Fill "240x240 webp" }}
+		<img class="w-[120px] h-[120px] object-cover [filter:var(--author-filter)]" src="{{ $image.RelPermalink }}" alt="{{ $a.Title | safeHTML }}" loading="lazy">
+	{{ end }}
+
+	<div>
+		{{ partial "components/label.html" (dict "text" "over de auteur" "size" "s") }}
+
+		<p class="!text-[24px] !leading-[1.15] mt-1"><a href="{{ $a.RelPermalink }}" class="text-text hover:text-accent">{{ $a.Title | safeHTML }}</a></p>
+
+		{{ with $a.Params.keyword }}
+			<p class="italic text-muted !text-[16px]">{{ . }}</p>
+		{{ end }}
+
+		{{ with $a.Params.description }}
+			<p class="!text-[16.5px] !leading-[1.5] mt-2.5">{{ . }}</p>
+		{{ end }}
+
+		<a href="{{ $a.RelPermalink }}" class="inline-block text-accent font-sc text-[15px] tracking-[0.5px] lowercase mt-3">alle artikelen →</a>
+	</div>
+</aside>

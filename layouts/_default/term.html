@@ -1,0 +1,10 @@
+{{/* Een term: een thema, een column of een auteur. */}}
+{{ define "main" }}
+	{{ if eq .Data.Plural "authors" }}
+		{{ partial "lists/author.html" . }}
+	{{ else if eq .Data.Plural "column" }}
+		{{ partial "lists/column.html" . }}
+	{{ else }}
+		{{ partial "lists/theme.html" . }}
+	{{ end }}
+{{ end }}

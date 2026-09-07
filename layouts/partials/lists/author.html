@@ -1,0 +1,66 @@
+{{/* Een auteur: portret, naam, trefwoord en beschrijving in de kop; de
+     artikelen per jaar; in de marge de column en de tellingen. */}}
+{{ $pages     := .Pages }}
+{{ $paginator := .Paginate $pages }}
+{{ $since     := "" }}
+{{ with index (last 1 $pages) 0 }}
+	{{ $since = .Date.Year }}
+{{ end }}
+
+<header class="grid items-center border-b border-dashed border-border pt-[34px] pb-[26px] max-md:gap-5 md:grid-cols-[180px_1fr] md:gap-[34px]">
+	{{ with .Resources.GetMatch "image.*" }}
+		{{ $image := .Fill "360x360 webp" }}
+		<img class="w-[180px] h-[180px] object-cover [filter:var(--author-filter)]" src="{{ $image.RelPermalink }}" alt="{{ $.Title | safeHTML }}">
+	{{ end }}
+
+	<div>
+		<p class="font-sc text-[17px] tracking-[1.2px] text-muted lowercase leading-[1.3]">auteur<span class="not-italic mx-2 text-border-solid">·</span>{{ len $pages }} {{ cond (eq (len $pages) 1) "artikel" "artikelen" }} sinds {{ $since }}</p>
+		<h1 class="font-sc tracking-[1.4px] leading-[1.05] mt-1.5 max-md:text-[34px] md:text-[46px]">{{ .Title | safeHTML }}</h1>
+		{{ with .Params.keyword }}<p class="italic text-muted !text-[19px] mt-1">{{ . }}</p>{{ end }}
+		{{ with .Params.description }}<p class="!text-[17px] !leading-[1.5] mt-3 max-w-[62ch]">{{ . }}</p>{{ end }}
+	</div>
+</header>
+
+<div class="grid md:grid-cols-[2.05fr_1fr] md:gap-[30px]">
+	<div class="min-w-0">
+		{{ partial "lists/items.html" (dict "pages" $paginator.Pages "by" "year") }}
+		{{ partial "lists/pager.html" (dict "paginator" $paginator "noun" "artikelen") }}
+	</div>
+
+	<aside class="min-w-0 max-md:border-t max-md:border-dashed max-md:border-border max-md:mt-8 md:border-l md:border-dashed md:border-border md:pl-[30px]">
+		{{/* Schrijft deze auteur een column? Dan staat die hier. */}}
+		{{ $columns := slice }}
+		{{ range $pages }}
+			{{ with .Params.column }}
+				{{ if not (in $columns .) }}{{ $columns = $columns | append . }}{{ end }}
+			{{ end }}
+		{{ end }}
+		{{ range $columns }}
+			{{ with site.GetPage (printf "column/%s" (urlize .)) }}
+				<div class="bg-accent-bg mt-[26px] p-[18px_22px]">
+					{{ partial "components/label.html" (dict "text" "schrijft de column" "size" "s" "class" "mb-1.5") }}
+					<p class="font-sc uppercase text-[22px] tracking-[1px] leading-[1.1] [&_i]:font-serif [&_i]:italic [&_i]:text-[62%] [&_i]:tracking-normal [&_i]:lowercase"><a href="{{ .RelPermalink }}" class="text-text hover:text-accent">{{ .Params.heading | default .Title | safeHTML }}</a></p>
+					{{ with .Params.description }}<p class="italic text-muted !text-[15px] !leading-[1.45] mt-2">{{ . }}</p>{{ end }}
+					<a href="{{ .RelPermalink }}" class="inline-block text-accent font-sc text-[15px] tracking-[0.5px] lowercase mt-3">alle {{ len .Pages }} columns →</a>
+				</div>
+			{{ end }}
+		{{ end }}
+
+		{{ $themes := slice }}
+		{{ range site.Taxonomies.theme }}
+			{{ with .Page }}
+				{{ $n := len (where $pages "Params.theme" .Title) }}
+				{{ if gt $n 0 }}
+					{{ $themes = $themes | append (dict "text" (.Params.heading | default .Title) "url" .RelPermalink "n" (string $n) "count" $n) }}
+				{{ end }}
+			{{ end }}
+		{{ end }}
+		{{ partial "lists/rail-list.html" (dict "label" "per thema" "items" (sort $themes "count" "desc")) }}
+
+		{{ $years := slice }}
+		{{ range $pages.GroupByDate "2006" }}
+			{{ $years = $years | append (dict "text" .Key "n" (string (len .Pages))) }}
+		{{ end }}
+		{{ partial "lists/rail-list.html" (dict "label" "per jaar" "items" $years) }}
+	</aside>
+</div>

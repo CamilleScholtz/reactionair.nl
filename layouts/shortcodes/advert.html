@@ -30,7 +30,7 @@
 {{ end }}
 
 {{ with $book }}
-	<section class="border-t border-dashed border-border mt-[60px] pb-[60px] pt-[60px] md:-ml-[85px] md:w-[var(--avg-width)]">
+	<section class="my-[60px] md:w-[var(--sheet-width)] md:ml-[calc((var(--min-width)-var(--sheet-width))/2)]">
 		{{ partialCached "shop/promo.html" (dict
 			"book" .
 		) .Params.id }}

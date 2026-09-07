@@ -1,0 +1,40 @@
+{{ define "main" }}
+	{{/* Het archief: alle artikelen, nieuwste eerst, per maand. */}}
+	{{ $all       := .RegularPages }}
+	{{ $paginator := .Paginate $all }}
+	{{ $since     := "" }}
+	{{ with index (last 1 $all) 0 }}
+		{{ $since = .Date.Year }}
+	{{ end }}
+
+	{{ partial "lists/head.html" (dict
+		"kicker"      (printf "archief<i>·</i>%d artikelen sinds %v" (len $all) $since)
+		"title"       .Title
+		"description" .Params.description
+		"border"      false
+	) }}
+
+	<div class="grid md:grid-cols-[2.05fr_1fr] md:gap-[30px]">
+		<div class="min-w-0">
+			{{ partial "lists/items.html" (dict "pages" $paginator.Pages "by" "month") }}
+			{{ partial "lists/pager.html" (dict "paginator" $paginator "noun" "artikelen") }}
+		</div>
+
+		<aside class="min-w-0 max-md:border-t max-md:border-dashed max-md:border-border max-md:mt-8 md:border-l md:border-dashed md:border-border md:pl-[30px]">
+			{{ partial "lists/rail-themes.html" (dict "label" "per thema" "current" "") }}
+
+			{{ $columns := slice }}
+			{{ range site.Taxonomies.column.ByCount }}
+				{{ $entry := . }}
+				{{ with .Page }}
+					{{ $columns = $columns | append (dict "text" .Title "url" .RelPermalink "n" (string $entry.Count)) }}
+				{{ end }}
+			{{ end }}
+			{{ partial "lists/rail-list.html" (dict
+				"label" "columns"
+				"items" $columns
+				"more"  (dict "text" "alle auteurs" "url" "/auteurs/")
+			) }}
+		</aside>
+	</div>
+{{ end }}

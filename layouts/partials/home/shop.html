@@ -1,0 +1,42 @@
+{{/*
+	De boekenwinkel als band over de volle breedte van het vel, met de boeken
+	als 3D-boek uit de winkel op een plank.
+
+	Params:
+		books - De boekpagina's, in volgorde van tonen (verplicht).
+*/}}
+{{ $books := first 2 .books }}
+<section class="bg-popup-bg overflow-hidden grid items-center max-md:gap-8 max-md:-mx-5 max-md:px-5 max-md:py-[26px] md:gap-10 md:grid-cols-[1.15fr_1fr] md:-mx-[var(--sheet-padding)] md:px-[var(--sheet-padding)] md:py-[26px]" data-pagefind-ignore="all">
+	<div class="md:order-2">
+		<div class="w-fit">
+			<h3 class="text-accent italic !font-normal !mb-0 text-right leading-none mr-3.5 max-md:text-[22px] md:text-[26px]"><span class="text-[70%]">De</span> Reactionair</h3>
+			<h2 class="text-accent font-sc leading-none tracking-[2px] border-b border-dashed border-popup-border pb-2.5 -mt-1.5 max-md:text-[42px] md:text-[56px]">Boekenwinkel</h2>
+		</div>
+
+		<p class="!text-[18px] !leading-[1.5] mt-[18px] max-w-[34ch]">
+			Ontdek onze collectie in eigen beheer uitgegeven boeken, zoals
+			{{- range $i, $book := $books }}
+				{{- if $i }} en{{ end }}
+				<a href="{{ .RelPermalink }}" class="italic">{{ .Title }}</a>
+			{{- end -}}
+			, in onze boekenwinkel.
+		</p>
+
+		<a href="/winkel/producten/boeken/" class="inline-block text-accent font-sc text-[15px] tracking-[0.5px] lowercase mt-[18px]">naar de winkel →</a>
+	</div>
+
+	{{/* De boeken groot in de hoek van de band, schuin en over elkaar heen,
+	     het voorste iets gedraaid en het achterste meer; de band snijdt ze af. */}}
+	<div class="relative max-md:h-[240px] md:h-[240px] md:order-1">
+		{{ range $i, $book := $books }}
+			<a href="{{ .RelPermalink }}" class="block absolute {{ if eq $i 0 }}z-0 scale-[0.8] max-md:right-[110px] max-md:-bottom-[90px] max-md:rotate-[-26deg] md:left-[225px] md:-bottom-[85px] md:rotate-[24deg]{{ else }}z-[1] max-md:-right-[10px] max-md:-bottom-[110px] max-md:rotate-[-7deg] md:left-[30px] md:-bottom-[125px] md:rotate-[8deg]{{ end }}">
+				{{ partialCached "shop/products/book.html" (dict
+					"size"    "medium"
+					"product" .
+					"animate" true
+					"hover"   true
+				) "medium" .Params.id }}
+			</a>
+		{{ end }}
+	</div>
+</section>

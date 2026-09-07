@@ -1,0 +1,45 @@
+{{/* Een thema: een kleine voorpagina. Eén opening, dan de lijst per maand;
+     in de marge de andere thema's en de auteurs in dit thema. */}}
+{{ $pages     := .Pages }}
+{{ $paginator := .Paginate $pages }}
+
+{{ partial "lists/head.html" (dict
+	"kicker"      (printf "thema<i>·</i>%d artikelen" (len $pages))
+	"title"       (.Params.heading | default .Title)
+	"description" .Params.description
+) }}
+
+<div class="grid md:grid-cols-[2.05fr_1fr] md:gap-[30px]">
+	<div class="min-w-0">
+		{{ if eq $paginator.PageNumber 1 }}
+			{{ with index $paginator.Pages 0 }}
+				{{ partial "lists/opening.html" (dict "article" . "kicker" "nieuwste") }}
+			{{ end }}
+			{{ partial "lists/items.html" (dict "pages" (after 1 $paginator.Pages) "by" "month") }}
+		{{ else }}
+			{{ partial "lists/items.html" (dict "pages" $paginator.Pages "by" "month") }}
+		{{ end }}
+
+		{{ partial "lists/pager.html" (dict "paginator" $paginator "noun" "artikelen") }}
+	</div>
+
+	<aside class="min-w-0 max-md:border-t max-md:border-dashed max-md:border-border max-md:mt-8 md:border-l md:border-dashed md:border-border md:pl-[30px]">
+		{{ partial "lists/rail-themes.html" (dict "label" "andere thema's" "current" (.Params.heading | default .Title)) }}
+
+		{{/* Wie hier schrijft, de vaakste eerst. */}}
+		{{ $authors := slice }}
+		{{ range site.Taxonomies.authors }}
+			{{ with .Page }}
+				{{ $n := len (where $pages "Params.authors" "intersect" (slice .Title)) }}
+				{{ if gt $n 0 }}
+					{{ $authors = $authors | append (dict "text" .Title "url" .RelPermalink "n" (string $n) "count" $n) }}
+				{{ end }}
+			{{ end }}
+		{{ end }}
+		{{ partial "lists/rail-list.html" (dict
+			"label" "auteurs in dit thema"
+			"items" (first 8 (sort $authors "count" "desc"))
+			"more"  (dict "text" "alle auteurs" "url" "/auteurs/")
+		) }}
+	</aside>
+</div>

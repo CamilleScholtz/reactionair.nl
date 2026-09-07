@@ -1,0 +1,83 @@
+{{/* Toegang tot de afdelingen, als poorten in plaats van een navigatiebalk.
+     Elke poort noemt wat de afdeling ís en hoe groot ze is; de tellingen
+     komen uit de site zelf en lopen dus vanzelf mee. */}}
+
+{{ $articles := len (where site.RegularPages "Section" "articles") }}
+
+{{ $authors := 0 }}
+{{ range site.Taxonomies.authors }}
+	{{ if gt (len .) 0 }}
+		{{ $authors = add $authors 1 }}
+	{{ end }}
+{{ end }}
+
+{{ $books := 0 }}
+{{ with site.GetPage "shop/products/boeken" }}
+	{{ $books = len .RegularPages }}
+{{ end }}
+
+{{/* De Reactie bestaat nog niet als sectie. Zolang er geen afleveringen zijn
+     toont de poort "binnenkort" in plaats van een telling van nul. */}}
+{{ $episodes := 0 }}
+{{ with site.GetPage "de-reactie" }}
+	{{ $episodes = len .Params.episodes }}
+{{ end }}
+
+{{ $sections := slice
+	(dict
+		"title"       "Artikelen"
+		"url"         "/zoeken/"
+		"icon"        "quill"
+		"description" "Essays, beschouwingen en polemiek."
+		"count"       (printf "%d artikelen" $articles)
+	)
+	(dict
+		"title"       "Auteurs"
+		"url"         "/auteurs/"
+		"icon"        "bust"
+		"description" "De stemmen achter Reactionair."
+		"count"       (printf "%d auteurs" $authors)
+	)
+	(dict
+		"title"       "De Reactie"
+		"url"         "/de-reactie/"
+		"icon"        "microphone"
+		"description" "Gesprekken over traditie en tegenwicht."
+		"count"       (cond (gt $episodes 0) (printf "%d %s" $episodes (cond (eq $episodes 1) "aflevering" "afleveringen")) "binnenkort")
+	)
+	(dict
+		"title"       "De Boekenwinkel"
+		"url"         "/winkel/producten/boeken/"
+		"icon"        "books"
+		"description" "In eigen beheer uitgegeven."
+		"count"       (printf "%d %s" $books (cond (eq $books 1) "titel" "titels"))
+	)
+}}
+
+<nav
+	class="border-y border-dashed border-border md:grid md:grid-cols-4"
+	aria-label="Afdelingen"
+>
+	{{ range $sections }}
+		<a
+			href="{{ .url }}"
+			class="group max-md:items-center max-md:flex max-md:gap-5 max-md:justify-between max-md:border-b max-md:border-dashed max-md:border-border max-md:last:border-b-0 max-md:py-[15px] md:grid md:content-start md:border-r md:border-dashed md:border-border md:last:border-r-0 md:px-5 md:py-[22px] md:first:pl-0 md:last:pr-0"
+		>
+			<span class="items-center flex gap-[10px]">
+				<span class="block flex-none text-accent transition-opacity duration-100 opacity-75 group-hover:opacity-100 [&>svg]:w-full [&>svg]:h-auto max-md:w-[21px] md:w-[26px]">
+					{{ partial (printf "icons/%s.html" .icon) . }}
+				</span>
+
+				<span class="font-sc text-text text-[20px] leading-[22px] transition-colors duration-100 group-hover:text-accent">{{ .title }}</span>
+			</span>
+
+			<span class="text-muted italic text-[15px] leading-[1.4] max-md:hidden md:mt-[10px]">{{ .description }}</span>
+
+			<span class="items-center flex text-accent font-sc gap-[6px] text-[13px] tracking-[0.1px] lowercase whitespace-nowrap md:mt-[10px]">
+				{{ .count }}
+
+				<span class="transition-transform duration-100 group-hover:translate-x-[2px]">&rarr;</span>
+			</span>
+		</a>
+	{{ end }}
+</nav>

@@ -8,10 +8,12 @@
 
 @theme {
 	--color-bg: var(--background-color);
+	--color-ground: var(--ground-color);
 	--color-text: var(--text-color);
 	--color-accent: var(--accent-color);
 	--color-muted: var(--muted-color);
 	--color-border: var(--border-color);
+	--color-border-solid: var(--solid-border-color);
 	--color-accent-bg: var(--accent-background-color);
 	--color-popup-bg: var(--popup-background-color);
 	--color-popup-border: var(--popup-border-color);
@@ -35,6 +37,7 @@
 @media (prefers-color-scheme: light) {
 	:root {
 		--background-color: #FFFFFF;
+		--ground-color: #EDE8E6;
 		--selection-color: #E4C0BE;
 		--accent-background-color: #FAF7F6;
 		--author-filter: invert(6%) sepia(3%) saturate(2%) hue-rotate(175deg) brightness(95%) contrast(89%);
@@ -47,6 +50,7 @@
 		--accent-filter: invert(30%) sepia(38%) saturate(853%) hue-rotate(314deg) brightness(98%) contrast(110%);
 		--muted-color: #777;
 		--border-color: #E7DBDB;
+		--solid-border-color: #D8C9C9;
 		--popup-background-color: #E9CAC9;
 		--popup-background-filter: invert(89%) sepia(2%) saturate(4361%) hue-rotate(312deg) brightness(102%) contrast(83%);
 		--popup-border-color: #DDA7A5;
@@ -55,7 +59,8 @@
 
 @media (prefers-color-scheme: dark) {
 	:root {
-		--background-color: #0E0A06;
+		--background-color: #161009;
+		--ground-color: #070403;
 		--selection-color: #A48d8B;
 		--accent-background-color: #220B0A;
 		--author-filter: invert(83%) sepia(20%) saturate(332%) hue-rotate(335deg) brightness(103%) contrast(80%);
@@ -68,6 +73,7 @@
 		--accent-filter: invert(38%) sepia(46%) saturate(556%) hue-rotate(314deg) brightness(97%) contrast(109%);
 		--muted-color: #8F7272;
 		--border-color: #3B2020;
+		--solid-border-color: #4A2C2C;
 		--popup-background-color: #381515;
 		--popup-background-filter: invert(9%) sepia(73%) saturate(1060%) hue-rotate(327deg) brightness(106%) contrast(93%);
 		--popup-border-color: #632929;
@@ -78,7 +84,9 @@
 
 @media (min-width: 1025px) {
 	:root {
-		--max-width: 1035px;
+		--sheet-width: 1040px;
+		--sheet-padding: 34px;
+		--max-width: 972px;
 		--avg-width: 835px;
 		--min-width: 665px;
 	}
@@ -164,6 +172,12 @@ h1 i {
 a {
 	color: var(--accent-color);
 	text-decoration: none;
+}
+
+/* Links inside headings, paragraphs and list items take their size from
+   the element around them, not from the responsive rules at the bottom. */
+h1 a, h2 a, h3 a, h4 a, p a, li a {
+	font-size: inherit;
 }
 
 p, li, .comment-body {
@@ -516,17 +530,30 @@ button {
 
 /* ── Article body (#body) — Markdown prose ─────────────────────────── */
 
+/* Tussenkopjes in kleine kapitalen, met een kort streepje erboven. */
+#body h2,
 #body h3 {
-	font-size: 28px;
-	line-height: 35px;
-	margin-bottom: 30px;
-	margin-top: 60px;
-	font-weight: 600;
+	font-family: 'IM FELL English SC', serif;
+	font-size: 21px;
+	font-weight: 400;
+	letter-spacing: 1.4px;
+	line-height: 1.2;
+	margin: 54px 0 22px;
+}
+
+#body h2::before,
+#body h3::before {
+	border-top: 1px dashed var(--border-color);
+	content: '';
+	display: block;
+	margin-bottom: 18px;
+	width: 56px;
 }
 
 /* ── Article body content (#body) — Markdown prose ─────────────────── */
 
 #body > p:first-of-type:first-letter {
+	color: var(--accent-color);
 	font-family: 'Caps', serif;
 	float: left;
 	padding-right: 6px;

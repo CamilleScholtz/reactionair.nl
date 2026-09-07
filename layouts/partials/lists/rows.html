@@ -1,0 +1,29 @@
+{{/*
+	Gedateerde regels, zonder beeld, gegroepeerd per jaar met de telling van
+	dat jaar: voor columns, die vele zijn en moeten kunnen scannen.
+
+	Params:
+		pages - De pagina's op deze bladzijde (verplicht).
+		all   - Alle pagina's, voor de tellingen per jaar (verplicht).
+		noun  - Wat geteld wordt, bv. "stukken" (verplicht).
+*/}}
+{{ range .pages.GroupByDate "2006" }}
+	{{ $n := len (where $.all "Date.Year" (int .Key)) }}
+	{{ partial "components/label.html" (dict
+		"text"  (printf `%s <span class="float-right text-[13.5px] tracking-[0.8px]">%d %s</span>` .Key $n $.noun)
+		"size"  "grp"
+		"class" "mt-[26px]"
+	) }}
+
+	<div class="mt-1.5">
+		{{ range .Pages }}
+			<a href="{{ .RelPermalink }}" class="group grid items-baseline border-b border-dashed border-border py-[11px] max-md:gap-0.5 md:grid-cols-[150px_1fr] md:gap-x-5">
+				<span class="font-sc text-[14.5px] tracking-[0.4px] text-muted lowercase">{{ partial "components/date.html" (dict "date" .Date) }}</span>
+				<span class="text-text text-[19px] leading-[1.25] transition-colors duration-100 group-hover:text-accent">
+					{{ .Title | safeHTML }}
+					{{ with .Params.subtitle }}<span class="block italic text-muted text-[15px] mt-0.5">{{ . | safeHTML }}</span>{{ end }}
+				</span>
+			</a>
+		{{ end }}
+	</div>
+{{ end }}

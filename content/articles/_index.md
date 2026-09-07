@@ -1,5 +1,4 @@
 ---
-build:
-  render: false
-  list: false
+title: Artikelen
+description: Alle essays, beschouwingen en polemiek, het nieuwste eerst.
 ---

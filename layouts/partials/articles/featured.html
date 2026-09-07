@@ -1,6 +1,23 @@
 <div class="md:text-center md:text-balance md:px-[15px]">
 	<div class="text-accent italic md:mb-[15px]">{{ delimit .article.Params.authors ", " " & " }}</div>
-	<h2 class="text-text md:text-4xl md:leading-[46px]">{{ .article.Title | safeHTML }}</h2>
+
+	<h2 class="text-text md:text-4xl md:leading-[46px]">
+		{{ if .article.Params.column }}
+			{{ with site.GetPage (printf "column/%s" (urlize .article.Params.column)) }}
+				<span class="text-accent font-semibold">{{ .Params.keyword }}<span class="font-normal ml-[5px] mr-[5px]">/</span></span>
+			{{ end }}
+		{{ else }}
+			{{ with site.GetPage (printf "theme/%s" (urlize .article.Params.theme)) }}
+				<span class="text-accent font-semibold">{{ .Params.keyword }}<span class="font-normal ml-[5px] mr-[5px]">/</span></span>
+			{{ end }}
+		{{ end }}
+		{{ .article.Title | safeHTML }}
+	</h2>
+
+	{{/* Dezelfde ondertitelzetting als op de artikelpagina zelf. */}}
+	{{ with .article.Params.subtitle }}
+		<h3 class="text-muted font-sc font-normal lowercase tracking-[0.3px] md:mt-[15px] md:text-[19px] md:leading-[26px]">{{ . | safeHTML }}</h3>
+	{{ end }}
 </div>
 
 {{ with .article.Resources.GetMatch "image.*" }}

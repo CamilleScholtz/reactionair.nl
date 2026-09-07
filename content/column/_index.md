@@ -1,5 +1,4 @@
 ---
-build:
-  render: false
-  list: false
+description: De vaste rubrieken van Reactionair.nl.
+title: Columns
 ---

@@ -3,13 +3,18 @@
 <html lang="{{ site.Language.Locale }}">
 	{{ partial "head/head.html" . }}
 
-	<body class="bg-bg text-text font-serif antialiased overflow-x-hidden">
+	{{/* Op desktop ligt de site als een wit vel op een grijze ondergrond; de
+	     kop staat erboven en schuift mee weg bij het scrollen. Op mobiel is
+	     het vel de hele breedte en is de ondergrond niet te zien. */}}
+	<body class="bg-bg md:bg-ground text-text font-serif antialiased overflow-x-hidden">
 		{{ partial "header/header.html" . }}
 
-		<main id="{{ .Kind }}" class="grid mx-auto min-h-[calc(100vh-101px-51px-101px-50px)] max-md:mt-10 max-md:min-h-[calc(100vh-81px-56px)] max-md:w-[calc(100vw-40px)]{{ if or (eq .Kind "taxonomy") (eq .Kind "term") }} md:w-[var(--avg-width)] md:mt-[60px]{{ end }}">
-			{{ block "main" . }}{{ end }}
-		</main>
+		<div class="md:mx-auto md:w-[var(--sheet-width)] md:bg-bg md:[box-shadow:0_14px_70px_-24px_var(--shadow-color)]">
+			<main id="{{ .Kind }}" class="grid mx-auto min-h-[calc(100vh-101px-51px-101px-50px)] max-md:mt-10 max-md:min-h-[calc(100vh-81px-56px)] max-md:w-[calc(100vw-40px)] md:px-[var(--sheet-padding)]">
+				{{ block "main" . }}{{ end }}
+			</main>
 
-		{{ partialCached "footer.html" . }}
+			{{ partialCached "footer.html" . }}
+		</div>
 	</body>
 </html>

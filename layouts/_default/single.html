@@ -1,89 +1,98 @@
 {{ define "main" }}
-	<article class="max-md:w-[calc(100vw-40px)]" data-pagefind-body>
-		<section class="pb-[100px] md:mx-auto md:mt-[60px] md:max-w-[var(--min-width)]">
-			<section class="text-center mx-auto text-balance md:bg-bg md:px-[30px] md:pb-5 md:relative md:w-fit md:z-10">
-				{{ $authors := slice }}
-				{{ range .Params.authors }}
-					{{ if ne (urlize .) "gastauteur" }}
-						{{ $authors = $authors | append . }}
-					{{ end }}
-				{{ end }}
+	{{/* Gastauteurs krijgen geen naam in de kop en geen kader eronder. */}}
+	{{ $authors := slice }}
+	{{ range .Params.authors }}
+		{{ if ne (urlize .) "gastauteur" }}
+			{{ $authors = $authors | append . }}
+		{{ end }}
+	{{ end }}
 
-				{{ if or $authors .Params.column }}
-					<div class="flex justify-center gap-[30px] -mt-2.5 px-[30px] pb-[5px] pt-2.5 max-md:mb-[30px] md:mb-[30px]" data-pagefind-meta="authors">
-						{{ range $index, $author := $authors }}
-							{{ with site.GetPage (printf "authors/%s" (urlize $author)) }}
-								<a href="{{ .RelPermalink }}" class="items-center flex flex-col justify-center">
-									{{ partial "authors/image" (dict "author" . "class" "flex m-0") }}
+	{{/* De rubriek: de column als het een column is, anders het thema. */}}
+	{{ $rubric := "" }}
+	{{ with .Params.column }}
+		{{ with site.GetPage (printf "column/%s" (urlize .)) }}
+			{{ $rubric = . }}
+		{{ end }}
+	{{ end }}
+	{{ if not $rubric }}
+		{{ with site.GetPage (printf "theme/%s" (urlize .Params.theme)) }}
+			{{ $rubric = . }}
+		{{ end }}
+	{{ end }}
 
-									{{ if not $.Params.column }}
-										<span class="text-accent italic mt-2.5 max-md:text-[16px] max-md:tracking-[0.1px]">{{ .Title }}</span>
-									{{ end }}
-								</a>
-							{{ end }}
-						{{ end }}
+	{{ $chapeau := .Params.chapeau | default .Params.description | default (.Summary | plainify | truncate 280) }}
+	{{ $image   := .Resources.GetMatch "image.*" }}
 
-						{{ if .Params.column }}
-							<div class="self-stretch flex flex-1 flex-col text-left justify-center" data-pagefind-ignore>
-								{{ with site.GetPage (printf "authors/%s" (urlize (index $.Params.authors 0))) }}
-									<a href="{{ .RelPermalink }}">
-										<span class="self-start text-lg italic text-accent">{{ .Title }}</span>
-									</a>
-								{{ end }}
+	<article class="max-md:w-[calc(100vw-40px)] md:pt-[34px]" data-pagefind-body>
+		{{/* De kop, links uitgelijnd: rubriek en ondertitel, titel, "door". */}}
+		<header class="md:max-w-[820px]">
+			<p class="font-sc text-muted leading-[1.3] max-md:text-[16px] max-md:tracking-[0.6px] md:text-[19px] md:tracking-[0.9px] [&_i]:font-serif [&_i]:italic [&_i]:tracking-normal" data-pagefind-ignore>
+				{{- with $rubric }}<a href="{{ .RelPermalink }}" class="text-muted hover:text-accent">{{ .Params.heading | safeHTML }}</a>{{ end -}}
+				{{- with .Params.subtitle }}{{ if $rubric }}<span class="text-border-solid mx-2">·</span>{{ end }}{{ . | safeHTML }}{{ end -}}
+			</p>
 
-								{{ with site.GetPage (printf "column/%s" (urlize $.Params.column)) }}
-									<h3 class="font-sc text-[27px] tracking-[0.3px] font-normal my-[5px] mb-2.5 leading-[27px] [&_i]:font-serif [&_i]:italic [&_i]:text-[90%] [&_i]:tracking-normal">{{ .Params.heading | safeHTML }}</h3>
-									<small class="text-text text-sm">{{ .Params.description }}</small>
-								{{ end }}
-							</div>
-						{{ end }}
-					</div>
-				{{ end }}
+			<h1 class="text-accent text-balance mt-2.5 max-md:text-[38px] max-md:leading-[1.05] md:text-[60px] md:leading-[1.02]" data-pagefind-meta="title">{{ .Title | safeHTML }}</h1>
 
-				<h1 class="md:mb-1.5" data-pagefind-meta="title">{{ .Title | safeHTML }}</h1>
-				<h2 class="font-sc lowercase font-normal tracking-[0.3px]">{{ .Params.subtitle | safeHTML }}</h2>
+			<p class="[text-wrap:pretty] max-md:!text-[18px] max-md:!leading-[1.45] md:!text-[21px] md:!leading-[1.42] mt-4">{{ $chapeau | safeHTML }}</p>
 
-				{{ with site.GetPage (printf "theme/%s" (urlize .Params.theme)) }}
-					<span x-cloak data-pagefind-meta="theme">
-						{{ .Params.keyword }}
+			{{ with $authors }}
+				<p class="font-sc text-[16px] tracking-[0.4px] text-muted mt-3.5">
+					door
+					<span data-pagefind-meta="authors">
+						{{- range $i, $author := . -}}
+							{{- if $i }}{{ if eq (add $i 1) (len $authors) }} &amp; {{ else }}, {{ end }}{{ end -}}
+							{{- with site.GetPage (printf "authors/%s" (urlize $author)) -}}
+								<a href="{{ .RelPermalink }}" class="text-text hover:text-accent">{{ .Title | safeHTML }}</a>
+							{{- else -}}
+								<span class="text-text">{{ $author }}</span>
+							{{- end -}}
+						{{- end -}}
 					</span>
-				{{ end }}
-			</section>
-
-			{{ with .Resources.GetMatch "image.*" }}
-				<figure class="max-md:mt-5 md:ml-[calc((var(--min-width)-var(--max-width))/2)] md:w-[var(--max-width)] md:-mt-[60px]">
-					{{ $anchor := "Smart" }}
-					{{ if isset .Params "anchor" }}
-						{{ $anchor = .Params.anchor }}
-					{{ end }}
-
-					{{ $1x := .Fill (printf "1035x500 webp %s" $anchor) }}
-					{{ $2x := .Fill (printf "2070x1000 webp %s" $anchor) }}
-
-					{{ partial "components/article-image" (dict
-						"copyrightFree" $.Params.copyrightFree
-						"image1x"       $1x
-						"image2x"       $2x
-						"alt"           ($.Title | safeHTML)
-						"class"         "aspect-[2/1] max-h-[500px] w-full"
-					) }}
-
-					{{ if isset .Params "attribution" }}
-						<figcaption class="bg-bg text-sm h-0">{{ .Params.attribution }}</figcaption>
-					{{ end }}
-				</figure>
+				</p>
 			{{ end }}
 
-			<section class="text-muted text-sm max-md:absolute max-md:mt-[75px] max-md:right-5 md:hidden" data-pagefind-ignore="all">
-				<time>{{ .Date.Day }} {{ index hugo.Data.months (printf "%d" .Date.Month) }}, {{ .Date.Year }}</time>
+			{{ with site.GetPage (printf "theme/%s" (urlize .Params.theme)) }}
+				<span x-cloak data-pagefind-meta="theme">{{ .Params.keyword }}</span>
+			{{ end }}
+		</header>
 
-				<span class="max-md:mx-2 md:mx-3">—</span>
+		{{/* Het beeld van rand tot rand, zonder inham; de datumregel staat
+		     eronder op kopbreedte. */}}
+		{{ if $image }}
+		<figure class="max-md:-mx-5 max-md:mt-[26px] md:-mx-[var(--sheet-padding)] md:mt-[30px]" data-pagefind-ignore="all">
+			{{ with $image }}
+				{{ $anchor := "Smart" }}
+				{{ if isset .Params "anchor" }}
+					{{ $anchor = .Params.anchor }}
+				{{ end }}
 
-				<span data-eta="{{ .ReadingTime }}">{{ .ReadingTime }} {{ cond (gt .ReadingTime 1) "minuten" "minuut" }} leestijd</span>
-			</section>
-		</section>
+				{{ $1x := .Fill (printf "1040x500 webp %s" $anchor) }}
+				{{ $2x := .Fill (printf "2080x1000 webp %s" $anchor) }}
 
-		<section class="article-content border-t border-dashed border-border mx-auto pt-[30px] relative md:max-w-[var(--min-width)]">
+				{{ partial "components/article-image" (dict
+					"copyrightFree" $.Params.copyrightFree
+					"image1x"       $1x
+					"image2x"       $2x
+					"alt"           ($.Title | safeHTML)
+					"class"         "w-full aspect-[1040/500] object-cover"
+				) }}
+			{{ end }}
+
+			{{ with $image }}
+				{{ with .Params.attribution }}
+					<figcaption class="text-right mt-1.5 max-md:px-5 md:px-[var(--sheet-padding)]">{{ . }}</figcaption>
+				{{ end }}
+			{{ end }}
+		</figure>
+		{{ end }}
+
+		<div class="items-center grid border-y border-dashed border-border font-sc text-muted lowercase mt-6 py-2 text-[15.5px] tracking-[0.4px] max-md:gap-1 max-md:text-center md:grid-cols-[1fr_auto_1fr] md:max-w-[820px] [&_i]:font-serif [&_i]:italic [&_i]:tracking-normal" data-pagefind-ignore="all">
+			<time class="md:text-left" datetime="{{ .Date.Format "2006-01-02" }}">{{ partial "components/date.html" (dict "date" .Date "year" true) }}</time>
+			<span class="text-center">{{ with $rubric }}<a href="{{ .RelPermalink }}" class="text-muted hover:text-accent">{{ .Params.heading | safeHTML }}</a>{{ end }}</span>
+			<span class="md:text-right" data-eta="{{ .ReadingTime }}">{{ .ReadingTime }} {{ cond (gt .ReadingTime 1) "minuten" "minuut" }} leestijd</span>
+		</div>
+
+		<section class="article-content mx-auto relative max-md:mt-10 md:mt-11 md:max-w-[var(--min-width)]">
 			{{ if eq .Params.theme "De Uylenspieghel" }}
 				<section class="bg-accent-bg mb-10 mt-2.5 items-center flex max-md:flex-col max-md:gap-2.5 max-md:p-[30px] md:gap-[30px] md:p-[15px]" data-pagefind-ignore="all">
 					<img class="[filter:var(--accent-filter)]" src="{{ "img/uylenspieghel.svg" | relURL }}" alt="Uylenspieghel" style="height: 240px">
@@ -212,20 +221,25 @@
 		</section>
 	</article>
 
-	{{ if in (slice "Politiek en Actualiteit" "Cultuur en Maatschappij" "Religie en Wijsbegeerte" "Onderzoek en Speurwerk" "Geschiedenis en Biografie" "De Uylenspieghel") .Params.theme }}
-		<section class="md:mx-auto md:mt-[60px] md:border-t md:border-dashed md:border-border md:pt-[60px] md:max-w-[var(--min-width)] md:[&>*]:!border-t-0">
-			{{ partial "theme.html" (dict
-				"section" "related"
-				"path"    "themas"
-				"term"    .Params.theme
-				"pages"   ((where .Site.RegularPages "Section" "articles").Related . | first 5)
-				"side"    "left"
-			) }}
-		</section>
-	{{ end }}
+	<div class="max-md:w-[calc(100vw-40px)] mt-[60px] md:mx-auto md:max-w-[760px]" data-pagefind-ignore="all">
+		{{ range $authors }}
+			{{ with site.GetPage (printf "authors/%s" (urlize .)) }}
+				{{ partial "authors/box.html" (dict "author" .) }}
+			{{ end }}
+		{{ end }}
 
-	{{ partial "comments/comments.html" (dict
-		"context" .
-		"review"  false
-	) }}
+		{{ if in (slice "Politiek en Actualiteit" "Cultuur en Maatschappij" "Religie en Wijsbegeerte" "Onderzoek en Speurwerk" "Geschiedenis en Biografie" "De Uylenspieghel") .Params.theme }}
+			{{ with first 4 ((where site.RegularPages "Section" "articles").Related .) }}
+				<hr class="border-0 border-t border-dashed border-border !mb-0 mt-10">
+
+				{{ partial "components/label.html" (dict "text" "lees <i>ook deze</i> artikelen" "size" "h" "class" "mt-9") }}
+				{{ partial "home/verder.html" (dict "articles" .) }}
+			{{ end }}
+		{{ end }}
+
+		{{ partial "comments/comments.html" (dict
+			"context" .
+			"review"  false
+		) }}
+	</div>
 {{ end }}

@@ -18,7 +18,7 @@
 				<link>{{ .Permalink }}</link>
 				<pubDate>{{ .Params.date.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</pubDate>
 				<author>{{ delimit .Params.authors ", " ", "  }}</author>
-				<description>{{ .Summary | plainify }}</description>
+				<description>{{ .Params.chapeau | default .Params.description | default (.Summary | plainify) }}</description>
 				{{ if .Params.copyrightFree }}
 					{{ with .Resources.GetMatch "image.*" }}
 						<image>
