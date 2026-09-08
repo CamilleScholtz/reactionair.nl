@@ -1,5 +1,5 @@
 {{ define "main" }}
-	{{/* Gastauteurs krijgen geen naam in de kop en geen kader eronder. */}}
+	{{/* Gastauteurs krijgen geen auteurskaart in de zijkolom. */}}
 	{{ $authors := slice }}
 	{{ range .Params.authors }}
 		{{ if ne (urlize .) "gastauteur" }}
@@ -24,40 +24,75 @@
 	{{ $image   := .Resources.GetMatch "image.*" }}
 
 	<article class="max-md:w-[calc(100vw-40px)] md:pt-[34px]" data-pagefind-body>
-		{{/* De kop, links uitgelijnd: rubriek en ondertitel, titel, "door". */}}
-		<header class="md:max-w-[820px]">
-			<p class="font-sc text-muted leading-[1.3] max-md:text-[16px] max-md:tracking-[0.6px] md:text-[19px] md:tracking-[0.9px] [&_i]:font-serif [&_i]:italic [&_i]:tracking-normal" data-pagefind-ignore>
-				{{- with $rubric }}<a href="{{ .RelPermalink }}" class="text-muted hover:text-accent">{{ .Params.heading | safeHTML }}</a>{{ end -}}
-				{{- with .Params.subtitle }}{{ if $rubric }}<span class="text-border-solid mx-2">·</span>{{ end }}{{ . | safeHTML }}{{ end -}}
-			</p>
+		{{/* De kop als tweeluik, net als de voorpagina: links column en auteur
+		     in een smalle kolom, rechts titel en chapeau. Op mobiel
+		     staat de kop eerst en de zijkolom eronder. */}}
+		<div class="grid max-md:gap-6 md:grid-cols-[1fr_2.05fr] md:gap-[30px]">
+			<aside class="min-w-0 max-md:order-2" data-pagefind-ignore="all">
+				<div class="font-sc lowercase tracking-[0.4px] max-md:text-center">
+					{{/* Eén kaart per auteur, met portret, bio en archieflink. */}}
+					{{ range $authors }}
+						{{ with site.GetPage (printf "authors/%s" (urlize .)) }}
+							{{ $a := . }}
+							{{ $parts := split $a.Title " " }}
+							{{ $initials := substr (index $parts 0) 0 1 }}
+							{{ if gt (len $parts) 1 }}{{ $initials = printf "%s%s" $initials (substr (index $parts 1) 0 1) }}{{ end }}
+							{{ $last := index $parts (sub (len $parts) 1) }}
+							{{ $count := len $a.Pages }}
+							<div class="border-t border-dashed border-border mt-3 pt-4 first:border-0 first:mt-0 first:pt-0">
+								<div class="items-center flex gap-4 max-md:justify-center">
+									{{ with $a.Resources.GetMatch "image.*" }}
+										{{ $portrait := .Fill "192x192 webp" }}
+										<img class="object-cover flex-none w-[96px] h-[96px] [filter:var(--author-filter)]" src="{{ $portrait.RelPermalink }}" alt="" loading="lazy">
+									{{ else }}
+										<span class="font-serif flex-none items-center justify-center flex w-[96px] h-[96px] text-[32px] uppercase bg-accent-bg text-accent border border-border">{{ $initials }}</span>
+									{{ end }}
+									<div class="min-w-0">
+										<p class="font-serif normal-case tracking-normal text-text text-[24px] leading-[1.1]"><a href="{{ $a.RelPermalink }}" class="hover:text-accent">{{ $a.Title | safeHTML }}</a></p>
+										<p class="text-muted text-[14px]">{{ with $a.Params.keyword }}{{ . }} · {{ end }}{{ $count }} {{ cond (eq $count 1) "artikel" "artikelen" }}</p>
+									</div>
+								</div>
+								{{ with $a.Params.description }}
+									<p class="font-serif normal-case tracking-normal text-muted !text-[15px] !leading-[1.5] line-clamp-3 mt-3">{{ . }}</p>
+								{{ end }}
+								<p class="mt-2 text-[15px]"><a href="{{ $a.RelPermalink }}" class="text-accent hover:underline">alle stukken van {{ $last }} →</a></p>
+							</div>
+						{{ end }}
+					{{ end }}
 
-			<h1 class="text-accent text-balance mt-2.5 max-md:text-[38px] max-md:leading-[1.05] md:text-[60px] md:leading-[1.02]" data-pagefind-meta="title">{{ .Title | safeHTML }}</h1>
+					<div class="border-t border-dashed border-border mt-3 pt-2.5 first:border-0 first:mt-0 first:pt-0">
+						{{/* De rubriek als kicker boven de leestijdregel: "column" of "thema". */}}
+						{{ with $rubric }}
+							{{ $kind := "thema" }}
+							{{ if in .RelPermalink "/columns/" }}{{ $kind = "column" }}{{ end }}
+							<p class="text-muted text-[14px] [&_i]:font-serif [&_i]:italic [&_i]:tracking-normal">{{ $kind }} · <a href="{{ .RelPermalink }}" class="text-text hover:text-accent">{{ .Params.heading | safeHTML }}</a></p>
+						{{ end }}
+						<p class="font-serif normal-case tracking-normal text-muted !text-[14.5px] mt-1" data-eta="{{ .ReadingTime }}"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ partial "components/date.html" (dict "date" .Date "year" true) }}</time> · {{ .ReadingTime }} {{ cond (gt .ReadingTime 1) "minuten" "minuut" }} leestijd</p>
+					</div>
+				</div>
+			</aside>
 
-			<p class="[text-wrap:pretty] max-md:!text-[18px] max-md:!leading-[1.45] md:!text-[21px] md:!leading-[1.42] mt-4">{{ $chapeau | safeHTML }}</p>
+			<header class="min-w-0 max-md:order-1 md:border-l md:border-dashed md:border-border md:pl-[30px]">
+				<h1 class="text-accent text-balance italic max-md:text-[38px] max-md:leading-[1.05] md:text-[60px] md:leading-[1.02]" data-pagefind-meta="title">{{ .Title | safeHTML }}</h1>
 
-			{{ with $authors }}
-				<p class="font-sc text-[16px] tracking-[0.4px] text-muted mt-3.5">
-					door
-					<span data-pagefind-meta="authors">
-						{{- range $i, $author := . -}}
-							{{- if $i }}{{ if eq (add $i 1) (len $authors) }} &amp; {{ else }}, {{ end }}{{ end -}}
-							{{- with site.GetPage (printf "authors/%s" (urlize $author)) -}}
-								<a href="{{ .RelPermalink }}" class="text-text hover:text-accent">{{ .Title | safeHTML }}</a>
-							{{- else -}}
-								<span class="text-text">{{ $author }}</span>
-							{{- end -}}
-						{{- end -}}
-					</span>
-				</p>
-			{{ end }}
+				{{ with .Params.subtitle }}
+					<p class="font-sc text-muted leading-[1.3] mt-2.5 max-md:text-[16px] max-md:tracking-[0.6px] md:text-[19px] md:tracking-[0.9px] [&_i]:font-serif [&_i]:italic [&_i]:tracking-normal" data-pagefind-ignore>{{ . | safeHTML }}</p>
+				{{ end }}
 
-			{{ with site.GetPage (printf "theme/%s" (urlize .Params.theme)) }}
-				<span x-cloak data-pagefind-meta="theme">{{ .Params.keyword }}</span>
-			{{ end }}
-		</header>
+				<p class="[text-wrap:pretty] max-md:!text-[18px] max-md:!leading-[1.45] md:!text-[21px] md:!leading-[1.42] mt-4">{{ $chapeau | safeHTML }}</p>
 
-		{{/* Het beeld van rand tot rand, zonder inham; de datumregel staat
-		     eronder op kopbreedte. */}}
+				{{ with $authors }}
+					{{/* Alleen als zoekmeta; de zichtbare auteurs staan in de zijkolom. */}}
+					<span x-cloak data-pagefind-meta="authors">{{ delimit . ", " " & " }}</span>
+				{{ end }}
+
+				{{ with site.GetPage (printf "theme/%s" (urlize .Params.theme)) }}
+					<span x-cloak data-pagefind-meta="theme">{{ .Params.keyword }}</span>
+				{{ end }}
+			</header>
+		</div>
+
+		{{/* Het beeld van rand tot rand, zonder inham. */}}
 		{{ if $image }}
 		<figure class="max-md:-mx-5 max-md:mt-[26px] md:-mx-[var(--sheet-padding)] md:mt-[30px]" data-pagefind-ignore="all">
 			{{ with $image }}
@@ -85,12 +120,6 @@
 			{{ end }}
 		</figure>
 		{{ end }}
-
-		<div class="items-center grid border-y border-dashed border-border font-sc text-muted lowercase mt-6 py-2 text-[15.5px] tracking-[0.4px] max-md:gap-1 max-md:text-center md:grid-cols-[1fr_auto_1fr] md:max-w-[820px] [&_i]:font-serif [&_i]:italic [&_i]:tracking-normal" data-pagefind-ignore="all">
-			<time class="md:text-left" datetime="{{ .Date.Format "2006-01-02" }}">{{ partial "components/date.html" (dict "date" .Date "year" true) }}</time>
-			<span class="text-center">{{ with $rubric }}<a href="{{ .RelPermalink }}" class="text-muted hover:text-accent">{{ .Params.heading | safeHTML }}</a>{{ end }}</span>
-			<span class="md:text-right" data-eta="{{ .ReadingTime }}">{{ .ReadingTime }} {{ cond (gt .ReadingTime 1) "minuten" "minuut" }} leestijd</span>
-		</div>
 
 		<section class="article-content mx-auto relative max-md:mt-10 md:mt-11 md:max-w-[var(--min-width)]">
 			{{ if eq .Params.theme "De Uylenspieghel" }}
@@ -222,12 +251,7 @@
 	</article>
 
 	<div class="max-md:w-[calc(100vw-40px)] mt-[60px] md:mx-auto md:max-w-[760px]" data-pagefind-ignore="all">
-		{{ range $authors }}
-			{{ with site.GetPage (printf "authors/%s" (urlize .)) }}
-				{{ partial "authors/box.html" (dict "author" .) }}
-			{{ end }}
-		{{ end }}
-
+		{{/* Geen auteurkader: de zijkolom toont al een kaart per auteur. */}}
 		{{ if in (slice "Politiek en Actualiteit" "Cultuur en Maatschappij" "Religie en Wijsbegeerte" "Onderzoek en Speurwerk" "Geschiedenis en Biografie" "De Uylenspieghel") .Params.theme }}
 			{{ with first 4 ((where site.RegularPages "Section" "articles").Related .) }}
 				<hr class="border-0 border-t border-dashed border-border !mb-0 mt-10">

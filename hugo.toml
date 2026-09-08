@@ -19,8 +19,7 @@ pluralizeListTitles  = false
 	advert = "De seksuele revolutie"
 
 	# De leus onder de naam in de kop.
-	slogan  = "Op weg naar een nieuw begin."
-	tagline = "Essays, beschouwingen en polemiek."
+	slogan = "Op weg naar een nieuw begin."
 
 [taxonomies]
 	author = "authors"

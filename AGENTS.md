@@ -5,7 +5,7 @@ Hugo site (Dutch, `hugo v0.165 extended`) for reactionair.nl. Package manager is
 ## Commands
 
 - Dev server: `hugo server` (or `hugo server -D` to include drafts)
-- Production build: `bun run build` — runs `hugo --cleanDestinationDir && bunx pagefind --site public`
+- Production build: `bun run build` — runs `hugo --cleanDestinationDir && bunx pagefind --site public`. Never run it unless the user explicitly asks.
 - Install: `bun install`
 - Deploy on server: `./deploy.sh [-p|--pull] [-n|--no-indexnow] [-s|--serve]` (`--serve` runs `hugo server` for dev work instead of deploying)
 - Search index only: `bunx pagefind --site public`
@@ -29,6 +29,6 @@ No tests or linter configured.
 - Templates use tabs and Hugo comment style (`{{/* … */ }}`) for non-obvious layout notes.
 - Styling is Tailwind utilities inline in templates; add custom CSS to `main.css` only when utilities can't express it. Breakpoint `md` means ≥1025px (`--breakpoint-md`).
 - Front matter uses `title` + `description`; explicit `url`/`layout` only for special pages (see `content/shop/*/`).
-- `hugo_stats.json` drives Tailwind's class detection — after template changes, rebuild so it regenerates; don't hand-edit it.
+- `hugo_stats.json` drives Tailwind's class detection — it regenerates on build; don't hand-edit it.
 - `security.exec.allow` in `hugo.toml` whitelists build tools; extend it if adding a new asset pipeline binary.
 - External API base is `params.api` (`https://admin.reactionair.nl`, cached via `[httpcache]`); shop checkout talks to it — don't hardcode the URL in templates/JS.
