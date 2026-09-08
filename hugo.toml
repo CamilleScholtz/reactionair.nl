@@ -117,3 +117,19 @@ pluralizeListTitles  = false
 	disableWatch = true
 	source = 'hugo_stats.json'
 	target = 'assets/notwatching/hugo_stats.json'
+
+[[params.footer]]
+	title = "Contact & volgen"
+	links = [
+		{ name = "E-mail", url = "mailto:contact@reactionair.nl" },
+		{ name = "Twitter", url = "https://twitter.com/reactionairNL" },
+		{ name = "Nieuwsbrief", url = "/nieuwsbrief/" },
+	]
+
+[[params.footer]]
+	title = "Uitgave"
+	links = [
+		{ name = "Boekenwinkel", url = "/winkel/producten/boeken/" },
+		{ name = "Doneren", url = "https://petjeaf.com/reactionair" },
+		{ name = "Algemene voorwaarden", url = "/algemene-voorwaarden/" },
+	]
