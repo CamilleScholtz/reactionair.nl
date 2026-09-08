@@ -85,7 +85,15 @@
 			{{ end }}
 		</nav>
 
-		<div class="relative ml-auto" @click.outside="matches = []">
+		<div class="ml-auto flex items-start gap-1.5">
+		{{/* Modusknop links van het zoekveld. */}}
+		<button type="button" class="theme-toggle !bg-accent-bg !h-9 !leading-none !px-0 grid place-items-center w-[38px] shrink-0" aria-label="Automatische modus actief; lichte modus inschakelen">
+			{{ partial "icons/auto.html" . }}
+			{{ partial "icons/sun.html" . }}
+			{{ partial "icons/moon.html" . }}
+		</button>
+
+		<div class="relative" @click.outside="matches = []">
 			<form class="flex h-9" @submit.prevent="search">
 				<input
 					class="!float-none !h-9 !w-[230px] !mb-0 !px-3 !py-0 bg-accent-bg text-[15px]"
@@ -120,6 +128,7 @@
 				</ul>
 			</div>
 		</div>
+	</div>
 	</div>
 
 	{{/* Het logo strak in de hoek van het vel, over de menubalk heen. */}}
@@ -168,6 +177,13 @@
 					></span>
 				</a>
 			{{ end }}
+
+			{{/* Modusknop naast het menu; op mobiel is er geen zoekveld in de kop. */}}
+			<button type="button" class="theme-toggle !bg-transparent !h-[50px] !w-[50px] !px-0 !leading-none grid place-items-center" aria-label="Automatische modus actief; lichte modus inschakelen">
+				{{ partial "icons/auto.html" . }}
+				{{ partial "icons/sun.html" . }}
+				{{ partial "icons/moon.html" . }}
+			</button>
 
 			<span
 				class="cursor-pointer transition-transform duration-200 ease-in-out z-20"

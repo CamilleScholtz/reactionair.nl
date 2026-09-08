@@ -11,6 +11,18 @@
 	<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
 	<meta name="theme-color" content="#0E0A06" media="(prefers-color-scheme: dark)">
 
+	{{/* Bewaarde modus vóór de CSS zetten, zodat de pagina niet knippert. */}}
+	<script>
+	(function () {
+		try {
+			var theme = localStorage.getItem('theme');
+			if (theme === 'light' || theme === 'dark') {
+				document.documentElement.setAttribute('data-theme', theme);
+			}
+		} catch (e) {}
+	})();
+	</script>
+
 	{{ partial "head/opengraph.html" . }}
 	{{ partial "head/scheme.html" . }}
 	{{ if .Params.noindex }}

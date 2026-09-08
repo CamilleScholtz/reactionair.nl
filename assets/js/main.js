@@ -84,3 +84,53 @@ document.addEventListener('alpine:init', async () => {
 });
 
 Alpine.start();
+
+/* Donker/lichte modus. Een inline-script in <head> zet de bewaarde
+   `data-theme` al vóór de CSS; zonder attribuut volgt het thema het systeem. */
+const themeToggles = document.querySelectorAll('.theme-toggle');
+const themes = ['auto', 'light', 'dark'];
+const themeLabels = {
+	auto:  'Automatische modus actief; lichte modus inschakelen',
+	light: 'Lichte modus actief; donkere modus inschakelen',
+	dark:  'Donkere modus actief; automatische modus inschakelen',
+};
+
+function currentTheme() {
+	return document.documentElement.getAttribute('data-theme') || 'auto';
+}
+
+function syncThemeToggles() {
+	const label = themeLabels[currentTheme()];
+
+	themeToggles.forEach(function (toggle) {
+		toggle.setAttribute('aria-label', label);
+		toggle.setAttribute('title', label);
+	});
+}
+
+themeToggles.forEach(function (toggle) {
+	toggle.addEventListener('click', function () {
+		const current = currentTheme();
+		const next = themes[(themes.indexOf(current) + 1) % themes.length];
+
+		if (next === 'auto') {
+			document.documentElement.removeAttribute('data-theme');
+		} else {
+			document.documentElement.setAttribute('data-theme', next);
+		}
+
+		try {
+			if (next === 'auto') {
+				localStorage.removeItem('theme');
+			} else {
+				localStorage.setItem('theme', next);
+			}
+		} catch (e) {
+			/* Privémodus e.d.: de keuze geldt dan alleen voor deze pagina. */
+		}
+
+		syncThemeToggles();
+	});
+});
+
+syncThemeToggles();

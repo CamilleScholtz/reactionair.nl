@@ -22,7 +22,7 @@
 					<a href="{{ .RelPermalink }}" class="group grid items-center gap-4 grid-cols-[96px_1fr]">
 						{{ with .Resources.GetMatch "image.*" }}
 							{{ $image := .Fill "192x192 webp" }}
-							<img class="w-[96px] h-[96px] object-cover [filter:var(--author-filter)]" src="{{ $image.RelPermalink }}" alt="" loading="lazy">
+							<img class="w-[96px] h-[96px] object-cover [filter:var(--author-filter)] bg-[var(--author-background-color)] [clip-path:polygon(1%_2%,12%_0.5%,24%_1.5%,37%_0%,49%_1%,63%_0.5%,76%_2%,88%_0.5%,98%_1%,99%_13%,98%_26%,100%_39%,99%_52%,99.5%_65%,98%_78%,99%_90%,98%_99%,86%_98%,73%_99.5%,61%_98%,48%_100%,35%_99%,22%_98%,10%_99%,1%_98%,2%_86%,0.5%_73%,1.5%_60%,0%_47%,1%_34%,0.5%_21%,2%_10%)]" src="{{ $image.RelPermalink }}" alt="" loading="lazy">
 						{{ else }}
 							<span class="block w-[96px] h-[96px] bg-accent-bg"></span>
 						{{ end }}
