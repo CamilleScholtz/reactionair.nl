@@ -8,6 +8,9 @@
 		title   — accessible label / alt text (optional)
 		poster  — override poster image url (optional, defaults to YouTube's)
 		class   — extra classes on the wrapper (optional)
+
+	Seeking: dispatch `youtube-seek` with { id, t } (seconds) on the window,
+	e.g. from a chapter list, to (re)start this video at that moment.
 */ -}}
 {{- $id       := .id -}}
 {{- $title    := .title  | default "Bekijk de video" -}}
@@ -15,7 +18,9 @@
 {{- $fallback := printf "https://i.ytimg.com/vi/%s/hqdefault.jpg" $id -}}
 {{- $class    := .class  | default "" -}}
 
-<div class="youtube bg-accent-bg relative aspect-video w-full overflow-hidden {{ $class }}" x-data="{ playing: false }">
+<div class="youtube bg-accent-bg relative aspect-video w-full overflow-hidden {{ $class }}" x-data="{ playing: false, start: 0 }"
+	@youtube-seek.window="if ($event.detail.id === '{{ $id }}') { start = $event.detail.t; playing = false; $nextTick(() => playing = true) }"
+>
 	<button
 		type="button"
 		class="group absolute inset-0 size-full cursor-pointer"
@@ -41,7 +46,7 @@
 	<template x-if="playing">
 		<iframe
 			class="absolute inset-0 size-full"
-			src="https://www.youtube-nocookie.com/embed/{{ $id }}?autoplay=1&rel=0"
+			:src="'https://www.youtube-nocookie.com/embed/{{ $id }}?autoplay=1&rel=0&start=' + start"
 			title="{{ $title }}"
 			allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
 			allowfullscreen

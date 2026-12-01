@@ -16,12 +16,9 @@
 	{{ $books = len .RegularPages }}
 {{ end }}
 
-{{/* De Reactie bestaat nog niet als sectie. Zolang er geen afleveringen zijn
-     toont de poort "binnenkort" in plaats van een telling van nul. */}}
-{{ $episodes := 0 }}
-{{ with site.GetPage "de-reactie" }}
-	{{ $episodes = len .Params.episodes }}
-{{ end }}
+{{/* De afleveringen komen uit de YouTube-afspeellijst. Lukt het ophalen
+     niet, dan toont de poort "binnenkort" in plaats van een telling van nul. */}}
+{{ $episodes := len (partialCached "podcast/episodes.html" .) }}
 
 {{ $sections := slice
 	(dict

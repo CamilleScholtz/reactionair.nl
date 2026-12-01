@@ -91,7 +91,7 @@ pluralizeListTitles  = false
 [httpcache]
 	[httpcache.cache]
 		[httpcache.cache.for]
-			includes = ['https://admin.reactionair.nl/**', 'http://127.0.0.1:8000/**']
+			includes = ['https://admin.reactionair.nl/**', 'http://127.0.0.1:8000/**', 'https://www.youtube.com/feeds/**']
 
 [security]
 	[security.exec]

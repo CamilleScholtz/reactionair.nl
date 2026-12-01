@@ -1,0 +1,83 @@
+{{/*
+	De afleveringen van De Reactie, rechtstreeks uit de YouTube-afspeellijst
+	die op de pagina "de-reactie" staat ingesteld (playlist: <id>). De feed
+	wordt bij het bouwen opgehaald; [httpcache] in hugo.toml laat Hugo de
+	cache-headers van YouTube volgen, zodat een nieuwe aflevering bij de
+	volgende build vanzelf verschijnt.
+
+	Geeft een lijst terug, nieuwste eerst, van:
+		{ id, title, number, date, intro, chapters: [{ time, seconds, title }], url }
+
+	Aanroepen met partialCached "podcast/episodes.html" . (geen context nodig).
+
+	NB: de YouTube-feed bevat hoogstens de laatste vijftien video's.
+*/}}
+{{ $episodes := slice }}
+
+{{ with site.GetPage "de-reactie" }}
+	{{ with .Params.playlist }}
+		{{ $url := printf "https://www.youtube.com/feeds/videos.xml?playlist_id=%s" . }}
+
+		{{ $feed := dict }}
+		{{ with try (resources.GetRemote $url) }}
+			{{ with .Err }}
+				{{ warnf "Kon de podcastfeed %s niet ophalen: %s" $url . }}
+			{{ else with .Value }}
+				{{ $feed = . | transform.Unmarshal }}
+			{{ end }}
+		{{ end }}
+
+		{{/* Eén aflevering levert een map op, meerdere een lijst. */}}
+		{{ $entries := $feed.entry | default slice }}
+		{{ if reflect.IsMap $entries }}
+			{{ $entries = slice $entries }}
+		{{ end }}
+
+		{{ range $entries }}
+			{{ $id := .videoId }}
+
+			{{/* "Interview met Robert Lemm | Podcast: De Reactie - Aflevering #2" */}}
+			{{ $full   := .title }}
+			{{ $title  := index (split $full " | ") 0 | strings.TrimSpace }}
+			{{ $number := 0 }}
+			{{ with findRESubmatch `(?i)aflevering\s*#?\s*(\d+)` $full 1 }}
+				{{ $number = int (index (index . 0) 1) }}
+			{{ end }}
+
+			{{/* De omschrijving: inleiding, dan hoofdstukken ("00:00 Begin"),
+			     dan na een streep de vaste oproep tot steun, die we weglaten. */}}
+			{{ $text     := replace (index .group "description" | default "") "\r" "" }}
+			{{ $text      = index (split $text "____") 0 }}
+			{{ $intro    := slice }}
+			{{ $chapters := slice }}
+			{{ range split $text "\n" }}
+				{{ $line := strings.TrimSpace . }}
+				{{ with findRESubmatch `^((?:(\d+):)?(\d{1,2}):(\d{2}))\s+(.+)$` $line 1 }}
+					{{ $m := index . 0 }}
+					{{/* Voorloopnullen eraf, anders leest int "09" als octaal. */}}
+					{{ $h := int (strings.TrimLeft "0" (index $m 2) | default "0") }}
+					{{ $i := int (strings.TrimLeft "0" (index $m 3) | default "0") }}
+					{{ $s := int (strings.TrimLeft "0" (index $m 4) | default "0") }}
+					{{ $seconds := add (mul $h 3600) (mul $i 60) $s }}
+					{{ $chapters = $chapters | append (dict "time" (index $m 1) "seconds" $seconds "title" (index $m 5)) }}
+				{{ else }}
+					{{ if not $chapters }}
+						{{ $intro = $intro | append $line }}
+					{{ end }}
+				{{ end }}
+			{{ end }}
+
+			{{ $episodes = $episodes | append (dict
+				"id"       $id
+				"title"    $title
+				"number"   $number
+				"date"     (time.AsTime .published)
+				"intro"    (delimit $intro "\n" | strings.TrimSpace)
+				"chapters" $chapters
+				"url"      (printf "https://www.youtube.com/watch?v=%s" $id)
+			) }}
+		{{ end }}
+	{{ end }}
+{{ end }}
+
+{{ return sort $episodes "date" "desc" }}

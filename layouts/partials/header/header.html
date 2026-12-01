@@ -152,8 +152,6 @@
 		<a href="/artikelen/" class="{{ $item }}{{ if or (eq $section "artikelen") (eq $section "zoeken") }} {{ $on }}{{ end }}">artikelen</a>
 		<a href="/themas/" class="{{ $item }}{{ if eq $section "themas" }} {{ $on }}{{ end }}">thema's</a>
 		<a href="/columns/" class="{{ $item }}{{ if eq $section "columns" }} {{ $on }}{{ end }}">columns</a>
-		{{/* De podcast heeft nog geen eigen pagina; tot die er is wijst het
-		     menu naar het blok op de voorpagina. */}}
 		<a href="/auteurs/" class="{{ $item }}{{ if eq $section "auteurs" }} {{ $on }}{{ end }}">auteurs</a>
 		<a href="{{ with site.GetPage "de-reactie" }}{{ .RelPermalink }}{{ else }}/#de-reactie{{ end }}" class="{{ $item }}{{ if eq $section "de-reactie" }} {{ $on }}{{ end }}">podcast</a>
 	</nav>
