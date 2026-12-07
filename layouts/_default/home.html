@@ -38,7 +38,7 @@
 	     eerst de site-brede titel, dan boeken met advert-vlag, dan de rest. */}}
 	{{ $books := slice }}
 	{{ with site.GetPage "shop/products/boeken" }}
-		{{ $books = where .RegularPages "Params.out_of_stock" "!=" true }}
+		{{ $books = where .RegularPagesRecursive "Params.out_of_stock" "!=" true }}
 	{{ end }}
 
 	{{ $shelf := slice }}

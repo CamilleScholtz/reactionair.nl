@@ -2,21 +2,42 @@
 	<div
 		class="grid md:gap-[100px] md:grid-cols-[var(--avg-width)_auto] md:mx-auto md:mt-[60px] md:max-w-[1280px] md:!w-[90%]"
 		x-data="{
-			url: new URL(window.location.href),
+			url:   new URL(window.location.href),
+			order: null,
 
-			init() {
-				if (this.url.searchParams.has('order')) {
-					fetch(`{{ .Site.Params.api }}/api/shop/order/${this.url.searchParams.get('order')}`)
-						.then(response => response.json())
-						.then(data => {
-							$store.cart.contents = data.cart;
-						});
-				}
-
-				const exists = [{{ range (where .Site.RegularPages "Section" "shop") }}{{ range .Params.variants }}{{ if not .out_of_stock }}{{ .id }},{{ end }}{{ end }}{{ end }}];
+			async init() {
+				const exists = [{{ range (where .Site.RegularPages "Section" "shop") }}{{ range .Params.variants }}{{ if not .out_of_stock }}'{{ .id }}',{{ end }}{{ end }}{{ end }}];
 				$store.cart.contents = $store.cart.contents.filter(variant => {
 					return exists.includes(variant.variant);
 				});
+
+				{{/* Terug van een mislukte betaling: toon de regels van die bestelling, zodat die
+				     opnieuw betaald kan worden. Wijzigt de klant de wagen, dan wordt het een
+				     nieuwe bestelling. */}}
+				if (!this.url.searchParams.has('order')) {
+					return;
+				}
+
+				try {
+					const order = await $store.shop.request('GET', `/orders/${this.url.searchParams.get('order')}`);
+					if (!order.can_pay) {
+						return;
+					}
+
+					$store.cart.contents = order.lines
+						.filter(line => exists.includes(line.variant_id))
+						.map(line => ({ variant: line.variant_id, quantity: line.quantity, price: line.unit_price }));
+
+					this.order = order.token;
+					$store.cart.refresh();
+
+					$nextTick(() => $watch(
+						'JSON.stringify($store.cart.contents.map(i => [i.variant, i.quantity]))',
+						(value, previous) => value !== previous && (this.order = null)
+					));
+				} catch (error) {
+					$store.cart.error = $store.shop.message(error);
+				}
 			}
 		}"
 	>
@@ -36,7 +57,7 @@
 						{{ continue }}
 					{{ end }}
 
-					<template x-if="$store.cart.contents.some(p => p.variant === {{ .id }})">
+					<template x-if="$store.cart.contents.some(p => p.variant === '{{ .id }}')">
 						{{ partial "shop/product.html" (dict
 							"product"  $product
 							"variant"  .
@@ -53,7 +74,7 @@
 			{{ partial "components/button" (dict
 				"class" "float-right"
 				"text"  "Bestelling plaatsen"
-				"attrs" `:href="'/winkel/afrekenen' + (url.searchParams.has('order') ? '?order=' + url.searchParams.get('order') : '')"`
+				"attrs" `:href="'/winkel/afrekenen/' + (order ? '?order=' + order : '')"`
 			) }}
 		</div>
 	</div>

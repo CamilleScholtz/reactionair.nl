@@ -1,48 +1,31 @@
 {{- $class := .class | default "" -}}
+{{/* Bedragen uit de wagen van de storefront-API. Zonder adres staan de verzendkosten van de
+     goedkoopste optie voor Nederland erbij; is die er niet, dan staat er dat ze bij het
+     afrekenen worden berekend. */}}
 <div
 	class="text-right {{ $class }}"
-	x-data="{
-		shipping:   null,
-		estimation: 2,
-		total:      null,
-
-		init() {
-			this.fetch();
-			$watch('$store.cart.contents', () => this.fetch());
-		},
-
-		fetch() {
-			fetch('{{ site.Params.api }}/api/shop/shipping', {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json'
-				},
-				body: JSON.stringify({
-					cart: $store.cart.contents
-				})
-			})
-				.then(response => response.json())
-				.then(data => {
-					this.shipping   = $store.cart.currency(data.price);
-					this.estimation = data.estimation;
-
-					let total = $store.cart.currency(0);
-					$store.cart.contents.forEach(variant => {
-						total = $store.cart.currency(total).add($store.cart.currency(variant.price).multiply(variant.quantity));
-					});
-
-					this.total = total;
-				});
-		}
-	}"
+	x-data
+	x-init="$store.cart.order || $store.cart.refresh()"
 >
-	<div class="text-muted font-sc italic text-[20px]" x-text="total?.format()"></div>
-	<div>
-		<small class="text-[13px]">
-			(Verzendkosten, uiterlijk binnen <small x-text="estimation"></small> werkdagen in huis)
-			<span class="text-accent font-sc"></span>
-		</small>
-		<span class="text-muted font-sc italic text-[20px]" x-text="shipping?.format()"></span>
+	<div class="text-muted font-sc italic text-[20px]" x-text="$store.cart.summary.items.format()"></div>
+	<div x-cloak x-show="$store.cart.summary.discount.value > 0">
+		<small class="text-[13px]">(Korting)</small>
+		<span class="text-muted font-sc italic text-[20px]" x-text="'- ' + $store.cart.summary.discount.format()"></span>
 	</div>
-	<div class="border-t border-dashed border-border text-text inline-block text-[30px] mt-[15px] pt-2 font-sc italic" x-text="total?.add(shipping).format()"></div>
+	<div>
+		<template x-if="$store.cart.summary.shipping !== null">
+			<span>
+				<small class="text-[13px]">
+					(Verzendkosten<template x-if="$store.cart.summary.estimate"><span><template x-if="/^\d+$/.test($store.cart.summary.estimate)"><span>, uiterlijk binnen <small x-text="$store.cart.summary.estimate"></small> <span x-text="$store.cart.summary.estimate === '1' ? 'werkdag' : 'werkdagen'"></span> in huis</span></template><template x-if="!/^\d+$/.test($store.cart.summary.estimate)"><span>, <span x-text="$store.cart.summary.estimate"></span></span></template></span></template>)
+					<span class="text-accent font-sc"></span>
+				</small>
+				<span class="text-muted font-sc italic text-[20px]" x-text="$store.cart.summary.shipping.format()"></span>
+			</span>
+		</template>
+		<template x-if="$store.cart.summary.shipping === null">
+			<small class="text-[13px]">(Verzendkosten worden berekend bij het afrekenen)</small>
+		</template>
+	</div>
+	<div class="border-t border-dashed border-border text-text inline-block text-[30px] mt-[15px] pt-2 font-sc italic" x-text="$store.cart.summary.total.format()"></div>
+	<div class="text-accent text-[14px]" x-cloak x-show="$store.cart.error" x-text="$store.cart.error"></div>
 </div>

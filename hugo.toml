@@ -21,6 +21,14 @@ pluralizeListTitles  = false
 	# De leus onder de naam in de kop.
 	slogan = "Op weg naar een nieuw begin."
 
+	# De winkel draait op de Merchantmeister storefront-API (Kingmeister). `api` is de basis-URL,
+	# `key` de publieke sitesleutel (X-Site-Key); die gaat ook mee naar de browser. Overschrijven
+	# kan zonder dit bestand te wijzigen met HUGO_PARAMS_SHOP_API en HUGO_PARAMS_SHOP_KEY.
+	# Artikelen, reacties, nieuwsbrief, quiz en donaties blijven op `api` hierboven.
+	[params.shop]
+		api = "https://kingmeister.com/api/v1/merchantmeister/storefront"
+		key = "VERVANG-DOOR-SITESLEUTEL"
+
 [taxonomies]
 	author = "authors"
 	theme  = "theme"
@@ -91,7 +99,7 @@ pluralizeListTitles  = false
 [httpcache]
 	[httpcache.cache]
 		[httpcache.cache.for]
-			includes = ['https://admin.reactionair.nl/**', 'http://127.0.0.1:8000/**', 'https://www.youtube.com/feeds/**']
+			includes = ['https://admin.reactionair.nl/**', 'https://kingmeister.com/**', 'https://*.kingmeister.com/**', 'http://127.0.0.1:8000/**', 'https://www.youtube.com/feeds/**']
 
 [security]
 	[security.exec]

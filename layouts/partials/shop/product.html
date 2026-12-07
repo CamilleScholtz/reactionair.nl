@@ -1,5 +1,5 @@
 <li class="grid gap-[50px] h-fit border-b border-dashed border-border last:border-b-0 max-md:pb-[50px] md:grid-cols-[200px_fit-content(100%)] md:justify-items-center md:pb-[70px] md:pt-2.5">
-	{{ $section := path.BaseName (index .product.Ancestors 0).Path }}
+	{{ $section := .product.Params.category | default (path.BaseName (index .product.Ancestors 0).Path) }}
 
 	<a href="{{ .product.RelPermalink }}">
 		{{ if eq $section "boeken" }}

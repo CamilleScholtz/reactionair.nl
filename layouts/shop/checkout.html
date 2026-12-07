@@ -4,78 +4,189 @@
 			x-data="{
 				postalCode:  '',
 				houseNumber: '',
+				resume:      null,
+				busy:        false,
 
-				init() {
+				{{/* Met `?order=` een bestelling waarvan de betaling mislukte: die kan opnieuw
+				     betaald worden, met de gegevens van toen. */}}
+				async init() {
 					const url = new URL(window.location.href);
 
-					if (url.searchParams.has('order')) {
-						fetch(`{{ .Site.Params.api }}/api/shop/order/${url.searchParams.get('order')}`)
-							.then(response => response.json())
-							.then(data => {
-								Object.entries(data).forEach(([key, value]) => {
-									const input = $el.querySelector(`[name='${key}']`);
+					if (!url.searchParams.has('order')) {
+						return;
+					}
 
-									if (input) {
-										input.value = value;
-									}
-								});
+					try {
+						const order = await $store.shop.request('GET', `/orders/${url.searchParams.get('order')}`);
 
-								$store.cart.contents = data.cart;
-							});
+						if (order.payment_status === 'paid' || order.paid_at) {
+							return window.location.replace(`/winkel/bedankt/?order=${order.token}`);
+						}
+
+						if (!order.can_pay) {
+							return this.fail('Deze bestelling kan niet meer worden betaald. Plaats een nieuwe bestelling.');
+						}
+
+						const address = order.shipping_address || {};
+						const values  = {
+							first_name: address.first_name,
+							last_name:  address.last_name,
+							street:     address.street,
+							city:       address.city,
+							email:      order.email,
+						};
+
+						Object.entries(values).forEach(([key, value]) => {
+							const input = $el.querySelector(`[name='${key}']`);
+
+							if (input && value) {
+								input.value = value;
+							}
+						});
+
+						this.postalCode  = address.postcode || '';
+						this.houseNumber = address.house_number || '';
+
+						$store.cart.order = order;
+						this.resume       = order.token;
+					} catch (error) {
+						this.fail($store.shop.message(error));
 					}
 				},
 
+				fail(message) {
+					$refs.error.textContent = message;
+					$refs.error.scrollIntoView({ block: 'center', behavior: 'smooth' });
+				},
+
+				{{/* Een nieuwe bestelling plaatsen in plaats van de oude opnieuw te betalen. */}}
+				restart() {
+					this.resume       = null;
+					$store.cart.order = null;
+					$store.cart.refresh();
+				},
+
 				address() {
-					if (!(this.postalCode.length === 6 || this.postalCode.length === 7)
+					if (this.resume
+						|| !(this.postalCode.length === 6 || this.postalCode.length === 7)
 						|| this.houseNumber.length === 0) {
 						return;
 					}
 
-					fetch('{{ .Site.Params.api }}/api/shop/address', {
-						method: 'POST',
-						headers: {
-							'Content-Type': 'application/json'
-						},
-						body: JSON.stringify({
-							'postal_code':  this.postalCode,
-							'house_number': this.houseNumber
+					const query = new URLSearchParams({
+						country:      'NL',
+						postcode:     this.postalCode,
+						house_number: this.houseNumber,
+					});
+
+					$store.shop.request('GET', `/address-lookup?${query}`)
+						.then(({ data }) => {
+							$refs.error.textContent = '';
+							$refs.street.value      = data.street;
+							$refs.city.value        = data.city;
+
+							this.save();
 						})
-					}).then((response) => {
-						return response.json();
-					}).then((data) => {
-						if (data.message) {
-							switch (data.message) {
-								case 'No result for this combination.':
-									return $refs.error.innerHTML = 'De ingevulde postcode en huisnummer combinatie is niet gevonden.';
-								default:
-									return $refs.error.innerHTML = 'Er is een fout opgetreden.';
-							}
+						.catch((error) => {
+							$refs.error.textContent = error.status === 404
+								? 'De ingevulde postcode en huisnummer combinatie is niet gevonden.'
+								: $store.shop.message(error);
+						});
+				},
+
+				payload() {
+					const form = Object.fromEntries(new FormData($el));
+
+					return {
+						email:             form.email,
+						accepts_marketing: form.newsletter === 'on',
+						shipping_address:  {
+							first_name:   form.first_name,
+							last_name:    [form.preposition, form.last_name].filter(Boolean).join(' '),
+							street:       form.street,
+							house_number: form.house_number,
+							postcode:     form.postal_code,
+							city:         form.city,
+							country:      'NL',
+						},
+					};
+				},
+
+				complete() {
+					return [...$el.elements]
+						.filter((element) => element.type !== 'checkbox')
+						.every((element) => element.checkValidity());
+				},
+
+				{{/* Zodra adres en e-mail compleet zijn, gaan ze naar de wagen; dan zijn de
+				     verzendkosten bekend. */}}
+				save() {
+					if (this.resume || !this.complete() || !$store.cart.contents.length) {
+						return;
+					}
+
+					return $store.cart.enqueue(async () => {
+						if (!$store.cart.token || !$store.cart.remote) {
+							await $store.cart.replace();
 						}
 
-						$refs.street.value = data.street;
-						$refs.city.value   = data.city;
+						$store.cart.apply(await $store.shop.request('PUT', `/carts/${$store.cart.token}/address`, this.payload()));
+						await $store.cart.shipping(true);
 					});
 				},
 
-				submit() {
-					fetch('{{ .Site.Params.api }}/api/shop/payment', {
-						method: 'POST',
-						headers: {
-							'Content-Type': 'application/json'
-						},
-						body: JSON.stringify({
-							'cart': $store.cart.contents,
-							'form': Object.fromEntries(new FormData($el))
-						})
-					}).then((response) => {
-						return response.json();
-					}).then((data) => {
-						window.location.replace(data);
-					});
+				async submit() {
+					if (this.busy) {
+						return;
+					}
+
+					this.busy               = true;
+					$refs.error.textContent = '';
+
+					const form      = Object.fromEntries(new FormData($el));
+					const returnUrl = new URL('/winkel/bedankt/', window.location.origin).href;
+					const headers   = { 'Idempotency-Key': crypto.randomUUID() };
+
+					try {
+						if (this.resume) {
+							const payment = await $store.shop.request('POST', `/orders/${this.resume}/pay`, { return_url: returnUrl }, headers);
+
+							return window.location.assign(payment.checkout_url || `${returnUrl}?order=${this.resume}`);
+						}
+
+						await $store.cart.queue;
+
+						if (!$store.cart.token || !$store.cart.remote) {
+							await $store.cart.replace();
+						}
+
+						$store.cart.apply(await $store.shop.request('PUT', `/carts/${$store.cart.token}/address`, this.payload()));
+						await $store.cart.shipping(true);
+
+						if ($store.cart.remote.requires_shipping && !$store.cart.remote.shipping_rate) {
+							throw Object.assign(new Error(), { data: { detail: 'Naar dit adres kunnen wij helaas niet verzenden.' } });
+						}
+
+						const order = await $store.shop.request('POST', `/carts/${$store.cart.token}/checkout`, {
+							accept_terms: form.terms === 'on',
+							return_url:   returnUrl,
+						}, headers);
+
+						{{/* Een gratis bestelling heeft geen betaalscherm. */}}
+						return window.location.assign(order.checkout_url || `${returnUrl}?order=${order.order_token}`);
+					} catch (error) {
+						this.busy = false;
+						this.fail($store.shop.message(error));
+					}
 				}
 			}"
+			@change.debounce.500ms="save"
 			@submit.prevent="submit"
 		>
+			<p class="italic" x-cloak x-show="resume">
+				De betaling van uw bestelling is niet gelukt. U kunt deze bestelling hieronder opnieuw betalen; de gegevens zijn dan niet meer te wijzigen. Of <a class="italic cursor-pointer" @click.prevent="restart">plaats een nieuwe bestelling</a>.
+			</p>
+
 			<label>Naam</label>
 			<div class="md:grid md:gap-x-2.5 md:grid-cols-[2fr_1fr_2fr]">
 				<input
@@ -84,11 +195,13 @@
 					required
 					placeholder="Uw naam"
 					autocomplete="given-name"
+					:readonly="resume"
 				/>
 				<input
 					type="text"
 					name="preposition"
 					placeholder="Tussenv."
+					:readonly="resume"
 				/>
 				<input
 					type="text"
@@ -96,6 +209,7 @@
 					required
 					placeholder="Uw achternaam"
 					autocomplete="family-name"
+					:readonly="resume"
 				/>
 			</div>
 
@@ -111,6 +225,7 @@
 						maxlength="7"
 						x-model="postalCode"
 						x-mask="9999 aa"
+						:readonly="resume"
 						@input.debounce.500ms="address"
 					/>
 					<input
@@ -119,6 +234,7 @@
 						required
 						placeholder="Uw huisnummer"
 						x-model="houseNumber"
+						:readonly="resume"
 						@input.debounce.500ms="address"
 					/>
 				</div>
@@ -130,6 +246,7 @@
 					placeholder="Uw straat"
 					autocomplete="shipping street-address"
 					x-ref="street"
+					:readonly="resume"
 				/>
 				<input
 					type="text"
@@ -138,6 +255,7 @@
 					placeholder="Uw woonplaats"
 					autocomplete="shipping address-level2"
 					x-ref="city"
+					:readonly="resume"
 				/>
 			</div>
 
@@ -149,25 +267,53 @@
 					required
 					placeholder="Uw e-mailadres"
 					autocomplete="email"
+					:readonly="resume"
 				/>
 			</div>
 
-			<label for="newsletter-checkbox">
+			{{/* Alleen bij meer dan één verzendoptie mag de klant kiezen; anders geldt de goedkoopste. */}}
+			<template x-if="!resume && $store.cart.remote?.shipping_address && $store.cart.rates.length > 1">
+				<div>
+					<label>Verzending</label>
+					<div class="inline-flex flex-wrap gap-2.5 mb-5">
+						<template x-for="rate in $store.cart.rates" :key="rate.id">
+							{{ partial "components/pill" (dict
+								"attrs" `x-text="rate.name + ' (' + $store.cart.currency(rate.price).format() + ')'" :class="$store.cart.remote?.shipping_rate?.id === rate.id && 'bg-accent-bg'" @click="$store.cart.enqueue(() => $store.cart.rate(rate.id))"`
+							) }}
+						</template>
+					</div>
+				</div>
+			</template>
+
+			<label for="newsletter-checkbox" x-show="!resume">
 				<input
 					type="checkbox"
 					name="newsletter"
 					id="newsletter-checkbox"
 					checked
+					:disabled="resume"
 				/>
 				<span>Ik wil de <i>Reactionair.nl</i> nieuwsbrief ontvangen</span>
 			</label>
 
-			<div class="border-t border-dashed border-border flex justify-between mt-5 max-md:flex-col-reverse max-md:pt-10 md:pt-[50px]" x-show="$store.cart.contents.length">
+			<label for="terms-checkbox" x-show="!resume">
+				<input
+					type="checkbox"
+					name="terms"
+					id="terms-checkbox"
+					required
+					:disabled="resume"
+				/>
+				<span>Ik ga akkoord met de <a href="/algemene-voorwaarden/" target="_blank" class="italic">algemene voorwaarden</a></span>
+			</label>
+
+			<div class="border-t border-dashed border-border flex justify-between mt-5 max-md:flex-col-reverse max-md:pt-10 md:pt-[50px]" x-show="$store.cart.contents.length || resume">
 				{{ partial "components/button" (dict
 					"tag"   "button"
 					"type"  "submit"
 					"class" "max-md:self-end max-md:mt-5"
 					"text"  "Naar betaalscherm"
+					"attrs" `x-text="resume ? 'Opnieuw betalen' : 'Naar betaalscherm'" :class="busy && '!bg-accent-bg !text-muted !cursor-default'"`
 				) }}
 
 				{{ partial "components/cart-summary" (dict) }}

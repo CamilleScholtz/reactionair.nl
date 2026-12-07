@@ -1,0 +1,75 @@
+{{/*
+	Bericht als een uitverkochte variant weer leverbaar is (POST /back-in-stock). De API stuurt
+	geen bevestiging en kent geen eigen spamcontrole, dus net als bij de nieuwsbrief eerst een
+	rekensom.
+
+	Params:
+		variant - Het id van de variant (verplicht).
+*/}}
+<form
+	class="col-span-2 mt-5 not-italic font-normal"
+	x-data="{
+		captcha:  false,
+		question: '',
+		send:     false,
+		error:    '',
+
+		async submit() {
+			if (!this.captcha) {
+				return this.captcha = true;
+			}
+
+			if (this.question !== '8') {
+				return;
+			}
+
+			try {
+				await $store.shop.request('POST', '/back-in-stock', {
+					variant_id: '{{ .variant }}',
+					email:      $refs.email.value,
+				});
+
+				this.send = true;
+			} catch (error) {
+				this.error = $store.shop.message(error);
+			}
+
+			this.question = '';
+		}
+	}"
+	x-trap="captcha && !send"
+	@submit.prevent="submit"
+>
+	<p class="!text-[16px] italic !mb-2.5" x-show="!send">Laat uw e-mailadres achter, dan krijgt u bericht zodra dit product weer leverbaar is.</p>
+	<p class="!text-[16px] italic !mb-2.5" x-cloak x-show="send">Wanneer dit product weer op voorraad is, ontvangt u een e-mail.</p>
+
+	<div class="flex" x-show="!send">
+		<input
+			type="email"
+			name="email"
+			required
+			placeholder="Uw e-mailadres"
+			class="!float-none !mb-0 w-full"
+			x-ref="email"
+			x-show="!captcha"
+		/>
+		<input
+			type="text"
+			name="question"
+			placeholder="Wat is 4 + 4?"
+			class="!float-none !mb-0 w-full"
+			x-cloak
+			x-show="captcha"
+			x-model="question"
+		/>
+
+		{{ partial "components/button" (dict
+			"tag"     "button"
+			"type"    "submit"
+			"variant" "square"
+			"text"    "›"
+		) }}
+	</div>
+
+	<span class="text-accent text-[14px]" x-cloak x-show="error" x-text="error"></span>
+</form>

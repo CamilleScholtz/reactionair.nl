@@ -21,18 +21,20 @@
 	<div
 		class="{{ $wrapperClass }}"
 		x-data="{
-			variant: {{ .id }},
+			variant: '{{ .id }}',
 			price:   {{ .price }},
 
 			get current() {
-				return $store.cart.find({{ .id }}) || { quantity: 0 };
+				return $store.cart.find('{{ .id }}') || { quantity: 0 };
 			}
 		}"
 		{{ if $.checkout }}
 			x-cloak
-			x-show="filter === {{ .id }}"
+			x-show="filter === '{{ .id }}'"
 		{{ end }}
 	>
+		{{ $disabled := or $.out_of_stock .out_of_stock }}
+
 		<div class="{{ $priceClass }}">
 			{{ if not $.checkout }}
 				{{ if not $.out_of_stock }}
@@ -73,9 +75,9 @@
 		{{ else }}
 			{{ partial "components/button" (dict
 				"tag"      "button"
-				"disabled" $.out_of_stock
+				"disabled" $disabled
 				"text"     "Toevoegen aan winkelwagen"
-				"attrs"    (printf `x-show="current.quantity === 0" @click="$store.cart.add(%v, %v)"` .id .price)
+				"attrs"    (printf `%s x-show="current.quantity === 0" @click="$store.cart.add('%s', %v)"` (cond $disabled "disabled" "") .id .price)
 			) }}
 		{{ end }}
 
@@ -88,7 +90,7 @@
 				"tag"      "button"
 				"disabled" .out_of_stock
 				"text"     "-"
-				"attrs"    (printf `%s @click="$store.cart.remove(%v)"` (cond .out_of_stock "disabled" "") .id)
+				"attrs"    (printf `%s @click="$store.cart.remove('%s')"` (cond .out_of_stock "disabled" "") .id)
 			) }}
 
 			<input
@@ -97,14 +99,15 @@
 				value="1"
 				min="1"
 				{{ if .out_of_stock }}disabled{{ end }}
-				x-model.lazy.number="current.quantity"
+				:value="current.quantity"
+				@change="$store.cart.set(variant, $event.target.value)"
 			>
 
 			{{ partial "components/button" (dict
 				"tag"      "button"
 				"disabled" .out_of_stock
 				"text"     "+"
-				"attrs"    (printf `%s @click="$store.cart.add(%v, %v)"` (cond .out_of_stock "disabled" "") .id .price)
+				"attrs"    (printf `%s @click="$store.cart.add('%s', %v)"` (cond .out_of_stock "disabled" "") .id .price)
 			) }}
 
 			{{ if $.checkout }}
@@ -115,6 +118,10 @@
 				) }}
 			{{ end }}
 		</div>
+
+		{{ if and $.checkout .out_of_stock }}
+			{{ partial "shop/input/reminder.html" (dict "variant" .id) }}
+		{{ end }}
 	</div>
 {{ end }}
 
@@ -126,7 +133,7 @@
 			{{ range $variants }}
 				{{ partial "components/pill" (dict
 					"text"  (.format | title)
-					"attrs" (printf `:class="filter === %v ? 'bg-accent-bg' : ''" @click="filter = %v"` .id .id)
+					"attrs" (printf `:class="filter === '%s' ? 'bg-accent-bg' : ''" @click="filter = '%s'"` .id .id)
 				) }}
 			{{ end }}
 		</span>

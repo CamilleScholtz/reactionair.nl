@@ -2,7 +2,7 @@
 {{ $books := slice }}
 
 {{ with site.GetPage "shop/products/boeken" }}
-	{{ $books = .RegularPages }}
+	{{ $books = .RegularPagesRecursive }}
 {{ end }}
 
 {{ $available := where $books "Params.out_of_stock" "!=" true }}

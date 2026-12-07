@@ -1,6 +1,9 @@
 {{ $options := dict
 	"minify" true
-	"params" (dict "api" .Site.Params.api)
+	"params" (dict
+		"api"  .Site.Params.api
+		"shop" (dict "api" .Site.Params.shop.api "key" .Site.Params.shop.key)
+	)
 }}
 
 {{ $main := resources.Get "js/main.js" | js.Build $options | fingerprint }}

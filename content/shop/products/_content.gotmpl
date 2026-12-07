@@ -1,52 +1,273 @@
-{{ $data := dict }}
-{{ $url  := printf "%s/hugo/%s" .Site.Params.api "products.json" }}
+{{/*
+	De winkel uit de Merchantmeister storefront-API: categorieën worden secties (met het pad van
+	hun ouders), producten pagina's in hun diepste categorie. Met `include=detail` bevat de
+	productlijst ook kenmerken, afbeeldingen en varianten; per product volgen alleen de reviews.
+*/}}
+{{ $api     := site.Params.shop.api }}
+{{ $options := dict "headers" (dict "X-Site-Key" site.Params.shop.key "Accept" "application/json") }}
 
-{{ with try (resources.GetRemote $url) }}
+{{/* Schema en host van de API, voor afbeeldingen met een relatieve URL. */}}
+{{ $parsed := urls.Parse $api }}
+{{ $origin := printf "%s://%s" $parsed.Scheme $parsed.Host }}
+
+{{/* Categorieën. */}}
+{{ $categories := slice }}
+{{ $url        := printf "%s/categories" $api }}
+
+{{ with try (resources.GetRemote $url $options) }}
 	{{ with .Err }}
 		{{ errorf "Unable to get remote resource %s: %s" $url . }}
 	{{ else with .Value }}
-		{{ $data = . | transform.Unmarshal }}
+		{{ $categories = (. | transform.Unmarshal).data }}
 	{{ else }}
 		{{ errorf "Unable to get remote resource %s" $url }}
 	{{ end }}
 {{ end }}
 
-{{ range $data }}
+{{ $byHandle := dict }}
+{{ range $categories }}
+	{{ $byHandle = merge $byHandle (dict .handle .) }}
+{{ end }}
+
+{{/* Het pad van een categorie is de keten van ouders, bijvoorbeeld `boeken/filosofie`. */}}
+{{ $paths := dict }}
+{{ range $categories }}
+	{{ $path   := .handle }}
+	{{ $parent := .parent }}
+
+	{{ range seq 10 }}
+		{{ if not $parent }}
+			{{ break }}
+		{{ end }}
+
+		{{ $path = printf "%s/%s" $parent $path }}
+
+		{{ with index $byHandle $parent }}
+			{{ $parent = .parent }}
+		{{ else }}
+			{{ $parent = "" }}
+		{{ end }}
+	{{ end }}
+
+	{{ $paths = merge $paths (dict .handle $path) }}
+
 	{{ $.AddPage (dict
-		"kind"    .kind
-		"path"    .path
-		"title"   .title
-		"content" .content
-		"params"  .params
+		"kind"   "section"
+		"path"   $path
+		"title"  .name
+		"params" (dict)
 	) }}
+{{ end }}
 
-	{{ $item := . }}
+{{/* Alle producten met hun details, per pagina van honderd. */}}
+{{ $products := slice }}
+{{ $last     := 1 }}
+{{ $url      := printf "%s/products?include=detail&per_page=100&sort=newest&page=1" $api }}
 
-	{{ with $url := $item.assets.front.url }}
-		{{ with try (resources.GetRemote $url) }}
+{{ with try (resources.GetRemote $url $options) }}
+	{{ with .Err }}
+		{{ errorf "Unable to get remote resource %s: %s" $url . }}
+	{{ else with .Value }}
+		{{ $page    := . | transform.Unmarshal }}
+		{{ $products = $products | append $page.data }}
+		{{ $last     = int $page.meta.last_page }}
+	{{ else }}
+		{{ errorf "Unable to get remote resource %s" $url }}
+	{{ end }}
+{{ end }}
+
+{{ if gt $last 1 }}
+	{{ range $number := seq 2 $last }}
+		{{ $url := printf "%s/products?include=detail&per_page=100&sort=newest&page=%d" $api $number }}
+
+		{{ with try (resources.GetRemote $url $options) }}
 			{{ with .Err }}
 				{{ errorf "Unable to get remote resource %s: %s" $url . }}
 			{{ else with .Value }}
-				{{ $.AddResource (dict
-					"path" (printf "%s/front.%s" $item.path .MediaType.SubType)
-					"content" (dict
-						"mediaType" .MediaType.Type
-						"value"     .Content
-					)
-				) }}
+				{{ $products = $products | append (. | transform.Unmarshal).data }}
 			{{ else }}
 				{{ errorf "Unable to get remote resource %s" $url }}
 			{{ end }}
 		{{ end }}
 	{{ end }}
+{{ end }}
 
-	{{ with $url := $item.assets.back.url }}
+{{ range $product := $products }}
+	{{ $slug := $product.slug }}
+
+	{{/* De diepste categorie van het product bepaalt het pad. */}}
+	{{ $section := "" }}
+	{{ $depth   := -1 }}
+	{{ range $product.categories }}
+		{{ with index $byHandle .handle }}
+			{{ if gt (int .depth) $depth }}
+				{{ $depth   = int .depth }}
+				{{ $section = index $paths .handle }}
+			{{ end }}
+		{{ end }}
+	{{ end }}
+
+	{{ if not $section }}
+		{{ warnf "Product %s staat in geen bekende categorie en wordt overgeslagen" $slug }}
+		{{ continue }}
+	{{ end }}
+
+	{{ $path := printf "%s/%s" $section $slug }}
+
+	{{/* Varianten in de vorm die de templates kennen; het formaat komt uit de optie `Formaat`. */}}
+	{{ $variants := slice }}
+	{{ range $product.variants }}
+		{{ if not .price }}
+			{{ continue }}
+		{{ end }}
+
+		{{ $format := .name }}
+		{{ with .options }}
+			{{ with index . "Formaat" }}
+				{{ $format = . }}
+			{{ end }}
+		{{ end }}
+
+		{{ $variants = $variants | append (dict
+			"id"           .id
+			"price"        .price.amount
+			"out_of_stock" (not .available)
+			"format"       ($format | default "")
+			"isbn"         (.gtin | default "")
+		) }}
+	{{ end }}
+
+	{{ if not $variants }}
+		{{ warnf "Product %s heeft geen variant met een prijs en wordt overgeslagen" $slug }}
+		{{ continue }}
+	{{ end }}
+
+	{{/* Goedgekeurde reviews, per pagina van vijftig. */}}
+	{{ $reviews := slice }}
+	{{ $last    := 1 }}
+	{{ $url     := printf "%s/products/%s/reviews?per_page=50&page=1" $api $slug }}
+
+	{{ with try (resources.GetRemote $url $options) }}
+		{{ with .Err }}
+			{{ errorf "Unable to get remote resource %s: %s" $url . }}
+		{{ else with .Value }}
+			{{ $page   := . | transform.Unmarshal }}
+			{{ $reviews = $reviews | append $page.data }}
+			{{ $last    = int $page.meta.last_page }}
+		{{ else }}
+			{{ errorf "Unable to get remote resource %s" $url }}
+		{{ end }}
+	{{ end }}
+
+	{{ if gt $last 1 }}
+		{{ range $number := seq 2 $last }}
+			{{ $url := printf "%s/products/%s/reviews?per_page=50&page=%d" $api $slug $number }}
+
+			{{ with try (resources.GetRemote $url $options) }}
+				{{ with .Err }}
+					{{ errorf "Unable to get remote resource %s: %s" $url . }}
+				{{ else with .Value }}
+					{{ $reviews = $reviews | append (. | transform.Unmarshal).data }}
+				{{ else }}
+					{{ errorf "Unable to get remote resource %s" $url }}
+				{{ end }}
+			{{ end }}
+		{{ end }}
+	{{ end }}
+
+	{{ $attributes := $product.attributes | default dict }}
+
+	{{/* Verschijningsdatum van het boek, anders de publicatie in de winkel. */}}
+	{{ $date := $attributes.published_on | default $product.published_at | default now }}
+	{{ $date  = time.AsTime $date }}
+
+	{{ $comments := slice }}
+	{{ range $reviews }}
+		{{ $body := .body | default "" }}
+		{{ with .title }}
+			{{ $body = printf "**%s**\n\n%s" . $body }}
+		{{ end }}
+
+		{{ $comments = $comments | append (dict
+			"author" .author_name
+			"date"   (.published_at | default $date)
+			"rating" .rating
+			"body"   $body
+		) }}
+	{{ end }}
+
+	{{ $writers := slice }}
+	{{ with $attributes.writers }}
+		{{ if reflect.IsSlice . }}
+			{{ $writers = . }}
+		{{ else }}
+			{{ $writers = slice . }}
+		{{ end }}
+	{{ end }}
+
+	{{ $advertisable := false }}
+	{{ with $attributes.advertisable }}
+		{{ $advertisable = in (slice "ja" "true" "1") (lower (string .)) }}
+	{{ end }}
+
+	{{ $params := dict
+		"id"           $product.id
+		"slug"         $slug
+		"category"     (index (split $section "/") 0)
+		"tags"         ($product.tags | default slice)
+		"writers"      $writers
+		"pages"        (int ($attributes.pages | default 0))
+		"advertisable" $advertisable
+		"date"         ($date.Format "2006-01-02")
+		"variants"     $variants
+		"out_of_stock" (not $product.available)
+		"reviews"      $comments
+	}}
+
+	{{ with $attributes.subtitle }}
+		{{ $params = merge $params (dict "subtitle" .) }}
+	{{ end }}
+	{{ with $attributes.publisher }}
+		{{ $params = merge $params (dict "publisher" .) }}
+	{{ end }}
+	{{ with $attributes.language }}
+		{{ $params = merge $params (dict "language" .) }}
+	{{ end }}
+
+	{{/* De omschrijving is HTML. Als Markdown blijft die ongewijzigd (goldmark staat op unsafe),
+	     en text/html zou een uitzondering in security.allowContent vragen. */}}
+	{{ $.AddPage (dict
+		"kind"    "page"
+		"path"    $path
+		"slug"    $slug
+		"title"   $product.name
+		"dates"   (dict "date" $date)
+		"content" (dict
+			"mediaType" "text/markdown"
+			"value"     ($product.description_long | default "")
+		)
+		"params"  $params
+	) }}
+
+	{{/* De eerste afbeelding is de voorkant, de tweede (als die er is) de achterkant. */}}
+	{{ $images := $product.images | default slice }}
+	{{ if and (not $images) $product.image }}
+		{{ $images = slice $product.image }}
+	{{ end }}
+
+	{{ range $index, $image := first 2 $images }}
+		{{ $name := cond (eq $index 0) "front" "back" }}
+		{{ $url  := $image.url }}
+		{{ if hasPrefix $url "/" }}
+			{{ $url = printf "%s%s" $origin $url }}
+		{{ end }}
+
 		{{ with try (resources.GetRemote $url) }}
 			{{ with .Err }}
 				{{ errorf "Unable to get remote resource %s: %s" $url . }}
 			{{ else with .Value }}
 				{{ $.AddResource (dict
-					"path" (printf "%s/back.%s" $item.path .MediaType.SubType)
+					"path" (printf "%s/%s.%s" $path $name .MediaType.SubType)
 					"content" (dict
 						"mediaType" .MediaType.Type
 						"value"     .Content

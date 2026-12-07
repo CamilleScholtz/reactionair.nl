@@ -1,11 +1,92 @@
 {{ define "main" }}
-	<div
-		class="mt-[100px] text-center [&_a]:italic"
-		{{ if eq (index (split (trim .Page.RelPermalink "/") "/") 0) "winkel" }}
-			x-data
-			x-init="$store.cart.contents = []"
-		{{ end }}
-	>
-		{{ .Content }}
-	</div>
+	{{ if eq (index (split (trim .Page.RelPermalink "/") "/") 0) "winkel" }}
+		{{/* Mollie stuurt de koper hierheen met `?order={bestel-token}`, ook als de betaling
+		     mislukte. De status komt uit de storefront-API; die vraagt Mollie zelf na zolang
+		     de betaling nog loopt. De wagen wordt pas geleegd als er betaald is. */}}
+		<div
+			class="mt-[100px] text-center [&_a]:italic"
+			x-data="{
+				state: 'pending',
+				order: null,
+				tries: 0,
+
+				init() {
+					const url = new URL(window.location.href);
+
+					if (!url.searchParams.has('order')) {
+						return this.paid();
+					}
+
+					this.check(url.searchParams.get('order'));
+				},
+
+				async check(token) {
+					try {
+						this.order = await $store.shop.request('GET', `/orders/${token}`);
+					} catch (error) {
+						this.state = 'unknown';
+						return;
+					}
+
+					if (this.order.paid_at || ['paid', 'partially_refunded', 'refunded'].includes(this.order.payment_status)) {
+						return this.paid();
+					}
+
+					if (['cancelled', 'refunded'].includes(this.order.status)) {
+						return this.state = 'cancelled';
+					}
+
+					if (['failed', 'expired', 'cancelled'].includes(this.order.payment_status)) {
+						return this.state = 'failed';
+					}
+
+					if (++this.tries > 10) {
+						return this.state = 'waiting';
+					}
+
+					setTimeout(() => this.check(token), 3000);
+				},
+
+				paid() {
+					this.state = 'paid';
+					$store.cart.clear();
+				}
+			}"
+		>
+			<div x-cloak x-show="state === 'paid'">
+				{{ .Content }}
+
+				<p x-show="order">Uw bestelnummer is <span class="font-sc" x-text="order?.number"></span>.</p>
+			</div>
+
+			<div x-cloak x-show="state === 'pending'">
+				<p>Uw betaling wordt gecontroleerd…</p>
+			</div>
+
+			<div x-cloak x-show="state === 'waiting'">
+				<p>Wij hebben uw betaling nog niet ontvangen. Zodra die binnen is, ontvangt u een e-mail ter bevestiging van bestelling <span class="font-sc" x-text="order?.number"></span>.</p>
+				<p>Ga <a href="/winkel/producten/boeken/">terug naar de winkel</a>.</p>
+			</div>
+
+			<div x-cloak x-show="state === 'failed'">
+				<p>De betaling van bestelling <span class="font-sc" x-text="order?.number"></span> is niet gelukt.</p>
+				<p x-show="order?.can_pay">U kunt <a :href="`/winkel/afrekenen/?order=${order?.token}`">de bestelling opnieuw betalen</a>.</p>
+				<p>Of ga <a href="/winkel/wagen/">terug naar uw winkelwagen</a>.</p>
+			</div>
+
+			<div x-cloak x-show="state === 'cancelled'">
+				<p>Bestelling <span class="font-sc" x-text="order?.number"></span> is geannuleerd.</p>
+				<p>Ga <a href="/winkel/producten/boeken/">terug naar de winkel</a>.</p>
+			</div>
+
+			<div x-cloak x-show="state === 'unknown'">
+				<p>Wij kunnen deze bestelling niet vinden.</p>
+				<p>Ga <a href="/winkel/producten/boeken/">terug naar de winkel</a>.</p>
+			</div>
+		</div>
+	{{ else }}
+		<div class="mt-[100px] text-center [&_a]:italic">
+			{{ .Content }}
+		</div>
+	{{ end }}
 {{ end }}

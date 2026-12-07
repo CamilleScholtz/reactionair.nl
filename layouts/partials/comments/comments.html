@@ -3,22 +3,43 @@
 	class="border-t border-dashed border-border mt-[60px] pt-10 md:mx-auto md:max-w-[var(--min-width)] md:[#product_&]:col-span-2"
 	x-data="{
 		commented: false,
-		form: null,
+		pending:   false,
+		form:      null,
+		error:     '',
 
-		submit() {
-			const data = new FormData($refs.form);
-			this.form  = Object.fromEntries(data);
+		async submit() {
+			const data = Object.fromEntries(new FormData($refs.form));
 
-			fetch('{{ site.Params.api }}/api/{{ cond .review "review" "comment" }}', {
-				method: 'POST',
-				headers: {
-					'Content-Type': 'application/json'
-				},
-				body: JSON.stringify(this.form)
-			});
+			{{ if .review }}
+				{{/* Reviews gaan naar de storefront-API; die wachten op goedkeuring tenzij de winkel
+				     geverifieerde kopers meteen plaatst. */}}
+				try {
+					const review = await $store.shop.request('POST', '/products/{{ .context.Params.slug }}/reviews', {
+						rating:      parseInt(data.rating),
+						author_name: data.author,
+						email:       data.email,
+						body:        data.body || undefined,
+					});
+
+					this.pending = review.status !== 'approved';
+				} catch (error) {
+					return this.error = $store.shop.message(error);
+				}
+			{{ else }}
+				fetch('{{ site.Params.api }}/api/comment', {
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/json'
+					},
+					body: JSON.stringify(data)
+				});
+			{{ end }}
+
+			this.form  = data;
+			this.error = '';
 
 			$refs.form.reset();
-			this.commented = true;
+			this.commented = !this.pending;
 		}
 	}"
 >
@@ -42,6 +63,10 @@
 				"context" .
 				"review"  $.review
 			) }}
+		{{ end }}
+
+		{{ if .review }}
+			<p class="italic text-muted !text-[17px] mb-4" x-cloak x-show="pending">Bedankt voor uw beoordeling. Die verschijnt hier zodra hij is goedgekeurd.</p>
 		{{ end }}
 
 		{{ partial "comments/comment.html" (dict

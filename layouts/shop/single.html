@@ -1,6 +1,7 @@
 {{ define "main" }}
 	<div id="product" class="grid gap-[50px] mx-auto max-md:grid-cols-[auto] max-md:mt-5 md:grid-cols-[1fr_1fr] md:mt-[80px] md:max-w-[1280px] md:w-[90%]">
-		{{ $section := path.BaseName (index .Ancestors 0).Path }}
+		{{/* De hoofdcategorie (`boeken`, `stickers`, ...), ook voor producten in een subcategorie. */}}
+		{{ $section := .Params.category | default (path.BaseName (index .Ancestors 0).Path) }}
 
 		<aside class="flex justify-center items-center md:h-[calc(100vh-101px-101px-80px-80px)] [&_.book-container]:before:content-['\201C'] [&_.book-container]:before:absolute [&_.book-container]:before:text-accent-bg [&_.book-container]:before:italic [&_.book-container]:before:font-bold [&_.book-container]:before:pointer-events-none max-md:[&_.book-container]:before:text-[500px] max-md:[&_.book-container]:before:-left-[30vw] max-md:[&_.book-container]:before:-mt-[110px] md:[&_.book-container]:before:text-[600px] md:[&_.book-container]:before:-ml-[140px] md:[&_.book-container]:before:-top-[210px]">
 			{{ $back := .Resources.GetMatch "back.*" }}
@@ -26,7 +27,8 @@
 
 		<article
 			data-pagefind-body
-			x-data="{ filter: {{ (index .Params.variants 0).id }} }"
+			x-data="{ filter: '{{ (index .Params.variants 0).id }}' }"
+			x-init="$store.shop.track('product_view', { product_id: '{{ .Params.id }}' })"
 		>
 			<section id="hero" class="!pb-0 md:!mt-0">
 				<section class="text-left text-wrap w-full md:p-0">
@@ -128,7 +130,7 @@
 
 							<th>ISBN</th>
 							{{ range .Params.variants }}
-								<td x-cloak x-show="filter === {{ .id }}">
+								<td x-cloak x-show="filter === '{{ .id }}'">
 									{{ .isbn }}
 								</td>
 							{{ end }}
@@ -140,7 +142,7 @@
 
 							<th>Formaat</th>
 							{{ range .Params.variants }}
-								<td data-pagefind-filter="format" x-cloak x-show="filter === {{ .id }}">
+								<td data-pagefind-filter="format" x-cloak x-show="filter === '{{ .id }}'">
 									{{ .format | title }}
 								</td>
 							{{ end }}
