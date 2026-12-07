@@ -10,10 +10,12 @@
 {{ with .Get "book" }}
 	{{ $book = index (first 1 (where $books ".Title" .)) 0 }}
 {{ else }}
-	{{ $book = index (first 1 ((where $available "Params.advert" true).Related (dict
-		"indices"  (slice "tags")
-		"document" $.Page
-	))) 0 }}
+	{{ with where $available "Params.advert" true }}
+		{{ $book = index (first 1 (.Related (dict
+			"indices"  (slice "tags")
+			"document" $.Page
+		))) 0 }}
+	{{ end }}
 {{ end }}
 
 {{/* Fall back to the site-wide advert, then to any book still in stock. */}}

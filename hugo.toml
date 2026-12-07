@@ -27,7 +27,7 @@ pluralizeListTitles  = false
 	# Artikelen, reacties, nieuwsbrief, quiz en donaties blijven op `api` hierboven.
 	[params.shop]
 		api = "https://kingmeister.com/api/v1/merchantmeister/storefront"
-		key = "VERVANG-DOOR-SITESLEUTEL"
+		key = "site_qgbtOPn4HjnKf2XfpV1AjO3Dnxe6OLyb"
 
 [taxonomies]
 	author = "authors"

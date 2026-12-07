@@ -217,7 +217,7 @@
 		"tags"         ($product.tags | default slice)
 		"writers"      $writers
 		"pages"        (int ($attributes.pages | default 0))
-		"advertisable" $advertisable
+		"advert"       $advertisable
 		"date"         ($date.Format "2006-01-02")
 		"variants"     $variants
 		"out_of_stock" (not $product.available)
