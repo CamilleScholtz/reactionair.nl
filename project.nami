@@ -1,0 +1,30 @@
+// The tools and tasks of this project. `nami shell` opens a shell with the tools,
+// `nami project tasks` lists the tasks and `nami run <task>` runs one.
+from nixpkgs import {
+	hugo
+	bun
+	nodejs
+}
+
+project reactionair {
+	packages {
+		// The site, and Pagefind for its search.
+		hugo
+		bun
+		nodejs
+	}
+	tasks {
+		dev {
+			run "cd \"$NAMI_PROJECT\" && hugo server"
+			description "The site, rebuilt on save"
+		}
+		build {
+			run "cd \"$NAMI_PROJECT\" && bun run build"
+			description "The site and its search index, into public/"
+		}
+		setup {
+			run "cd \"$NAMI_PROJECT\" && bun install"
+			description "Install the packages"
+		}
+	}
+}

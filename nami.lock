@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "system": "aarch64-darwin",
+  "catalog": {
+    "channel": "nixos-unstable",
+    "release": "c6886d43ba48",
+    "sha256": "be6277c9e3c80f1e2f4b97bd6909c8e4763b515a7fb9ecb18c8879c94b1572fb"
+  },
+  "packages": {
+    "bun": {
+      "name": "bun-1.4.5",
+      "paths": [
+        "/nix/store/wdnyaxrsvnjr4rh21slndp0j1rb0m5n5-bun-1.4.5"
+      ]
+    },
+    "hugo": {
+      "name": "hugo-0.172.3",
+      "paths": [
+        "/nix/store/c7ki7d58x613h3g28dd77w91q47scj4m-hugo-0.172.3"
+      ]
+    },
+    "nodejs": {
+      "name": "nodejs-26.15.1",
+      "paths": [
+        "/nix/store/38zxpgf3xgsgr3hayqaaf983zx3hipg7-nodejs-26.15.1"
+      ]
+    }
+  }
+}
