@@ -12,12 +12,22 @@
 {{ end }}
 
 {{ range $data }}
+	{{ $params := .params }}
+
+	{{/* Rechte aanhalingstekens in de ondertitel worden “gekruld”; ondertitels met HTML blijven
+	     ongemoeid, want daar kunnen ze bij een attribuut horen. */}}
+	{{ with $params.subtitle }}
+		{{ if not (in . "<") }}
+			{{ $params = merge $params (dict "subtitle" (replaceRE `"([^"]*)"` "“$1”" .)) }}
+		{{ end }}
+	{{ end }}
+
 	{{ $.AddPage (dict
 		"kind"    .kind
 		"path"    .path
 		"title"   .title
 		"content" .content
-		"params"  .params
+		"params"  $params
 		"dates"   (dict
 			"publishDate" (time.AsTime .date)
 		)

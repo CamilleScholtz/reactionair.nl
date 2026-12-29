@@ -8,7 +8,7 @@
 		<p class="!text-[19px] !m-0 max-w-[80%] max-md:mx-auto max-md:mt-[30px] max-md:text-center">Ondek onze grote collectie boeken, zoals <a href="{{ .book.RelPermalink }}" class="italic">{{ .book.Title }}</a>, in onze boekenwinkel.</p>
 	</div>
 
-	<a href="{{ .book.RelPermalink }}" class="max-md:mx-auto max-md:-mt-[60px] max-md:scale-85 max-md:origin-top [&_.book]:!ml-0 md:[&_.book]:-mt-[130px]">
+	<a href="{{ .book.RelPermalink }}" class="max-md:mx-auto max-md:-mt-[60px] max-md:scale-85 max-md:origin-top [&_.book]:!ml-0 [&_.shadow]:pointer-events-none [&_.shadow]:[clip-path:circle(50%)] md:[&_.book]:-mt-[50px]">
 		{{ partialCached "shop/products/book.html" (dict
 			"size"    "medium"
 			"product" .book

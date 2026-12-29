@@ -141,6 +141,8 @@
       "[&_.book-container]:before:pointer-events-none",
       "[&_.book-container]:before:text-accent-bg",
       "[&_.book]:!ml-0",
+      "[&_.shadow]:[clip-path:circle(50%)]",
+      "[&_.shadow]:pointer-events-none",
       "[&_a]:break-words",
       "[&_a]:hyphens-auto",
       "[&_a]:italic",
@@ -294,6 +296,7 @@
       "flex-col",
       "flex-none",
       "flex-row-reverse",
+      "flex-wrap",
       "float-right",
       "font-bold",
       "font-normal",
@@ -553,6 +556,7 @@
       "mb-[30px]",
       "mb-[50px]",
       "mb-[5px]",
+      "mb-[60px]",
       "md:!leading-[1.42]",
       "md:!mt-0",
       "md:!text-[21px]",
@@ -574,7 +578,7 @@
       "md:[&_.book-container]:before:-ml-[140px]",
       "md:[&_.book-container]:before:-top-[210px]",
       "md:[&_.book-container]:before:text-[600px]",
-      "md:[&_.book]:-mt-[130px]",
+      "md:[&_.book]:-mt-[50px]",
       "md:[&_li>div:last-child]:gap-2.5",
       "md:[&_li>div:last-child]:grid",
       "md:[&_li>div:last-child]:grid-cols-[1fr_1fr]",
@@ -734,6 +738,7 @@
       "mt-[80px]",
       "mt-[86px]",
       "mt-[8px]",
+      "mt-[90px]",
       "mx-1.5",
       "mx-2",
       "mx-[5px]",
@@ -800,8 +805,8 @@
       "px-[18px]",
       "px-[30px]",
       "py-10",
-      "py-2",
       "py-2.5",
+      "py-3",
       "py-[11px]",
       "py-[25px]",
       "py-[4px]",
@@ -951,6 +956,9 @@
     "ids": [
       "aflevering-1",
       "aflevering-2",
+      "aflevering-3",
+      "aflevering-4",
+      "aflevering-5",
       "author",
       "body",
       "comment-form",
@@ -1135,7 +1143,8 @@
       "question",
       "section",
       "taxonomy",
-      "term"
+      "term",
+      "terms-checkbox"
     ]
   }
 }

@@ -85,10 +85,10 @@
 									<li class="border-b border-dashed border-border">
 										<button
 											type="button"
-											class="group flex w-full items-baseline gap-3 py-2 text-left cursor-pointer"
+											class="group flex h-auto w-full items-baseline gap-3 py-3 text-left cursor-pointer"
 											@click="$dispatch('youtube-seek', { id: '{{ $ep.id }}', t: {{ .seconds }} }); $el.closest('section').scrollIntoView({ behavior: 'smooth' })"
 										>
-											<span class="font-sc text-[14px] tracking-[0.3px] text-accent tabular-nums w-[42px] flex-none">{{ .time }}</span>
+											<span class="font-sc text-[14px] leading-[1.3] tracking-[0.3px] text-accent tabular-nums w-[42px] flex-none">{{ .time }}</span>
 											<span class="text-[16.5px] leading-[1.3] transition-colors duration-100 group-hover:text-accent">{{ .title }}</span>
 										</button>
 									</li>
