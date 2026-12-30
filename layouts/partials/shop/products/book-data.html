@@ -1,0 +1,21 @@
+{{/* De gegevens voor het three.js-boek op de productpagina (assets/js/book3d.js). De achterkant en de
+     rug zijn er alleen als de winkel er een foto van heeft; anders tekent book3d.js ze bij de omslag. */}}
+{{ $data := dict
+	"title"    .Title
+	"subtitle" (.Params.subtitle | default "")
+	"writers"  (.Params.writers | default slice)
+	"pages"    (.Params.pages | default 0)
+	"year"     (.Date.Format "2006")
+	"front"    ((.Resources.GetMatch "front.*").Resize "1024x webp").RelPermalink
+	"textures" (dict
+		"pages" ((resources.Get "textures/pages.jpg").Resize "400x webp q78").RelPermalink
+		"paper" ((resources.Get "textures/paper.jpg").Resize "768x webp q78").RelPermalink
+	)
+}}
+{{ with .Resources.GetMatch "back.*" }}
+	{{ $data = merge $data (dict "back" (.Resize "1024x webp").RelPermalink) }}
+{{ end }}
+{{ with .Resources.GetMatch "spine.*" }}
+	{{ $data = merge $data (dict "spine" (.Resize "x1536 webp").RelPermalink) }}
+{{ end }}
+{{ return $data }}

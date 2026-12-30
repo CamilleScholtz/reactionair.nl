@@ -1,187 +1,51 @@
+{{/*
+	Een boek als voorwerp: voorkant, bladzijden, rug en achterkant in 3D (CSS). Het kantelt mee met
+	de muis (book-tilt.js). Op de productpagina komt het three.js-boek (book3d.js) ervoor in de plaats.
+
+	Params:
+		product - De productpagina (verplicht).
+		size    - "small", "medium" of "large".
+*/}}
+{{ $size  := "320x webp" }}
+{{ $width := "160px" }}
+
+{{ if eq .size "large" }}
+	{{ $size  = "960x webp" }}
+	{{ $width = "27.4vh" }}
+{{ else if eq .size "medium" }}
+	{{ $size  = "438x webp" }}
+	{{ $width = "219px" }}
+{{ end }}
+
+{{ $image := .product.Resources.GetMatch "front.*" }}
+{{ $front := $image.Resize $size }}
+
+{{/* Dikte als deel van de breedte: ongeveer 1 mm per 16 bladzijden bij een boek van 13 cm breed. */}}
+{{ $depth := math.Max 0.07 (math.Min 0.26 (div (float (.product.Params.pages | default 240)) 2100)) }}
+
+{{/* De kleur van de linkerrand van de omslag, voor de rug en de achterkant. */}}
+{{ $color := index ($image.Crop (printf "%dx%d Left" (math.Max 1 (div $image.Width 25) | int) $image.Height)).Colors 0 }}
+{{ $pages := (resources.Get "textures/pages.jpg").Resize "400x webp q78" }}
+
 <div class="book-container">
-	{{ $add  := 5 }}
-	{{ $mul  := 0.035}}
-	{{ $size := "320x500 webp" }}
-	{{ $div  := 2 }}
-	{{ $unit := "px" }}
-
-	{{ if eq .size "large" }}
-		{{ $add  = 1 }}
-		{{ $mul  = 0.0055 }}
-		{{ $size = "960x webp" }}
-		{{ $div  = 35 }}
-		{{ $unit = "vh" }}
-	{{ else if eq .size "medium" }}
-		{{ $mul  = 0.05 }}
-		{{ $size = "438x webp" }}
-	{{ end }}
-
-	{{ $thickness := add $add (mul .product.Params.pages $mul) }}
-
-	{{ $front  := (.product.Resources.GetMatch "front.*").Resize $size }}
-	{{ $width  := div $front.Width $div }}
-	{{ $height := div $front.Height $div }}
-
 	<div
-		class="book {{ if .animate }}animate{{ end }} {{ if .hover }}hover{{ end }} {{ if .click }}click{{ end }}"
-		style="--thickness: {{ $thickness }}{{ $unit }}; --width: {{ $width }}{{ $unit }}; --height: {{ $height }}{{ $unit }};"
-		{{ if or .click .animate }}
-			x-data="{
-				init() {
-					let hover   = false;
-					let click   = false;
-					let turning = false;
-					let i       = true;
-
-					let interval;
-
-					const animate = () => {
-						if (i) {
-							if ($store.mobile.matches) {
-								$el.style.transform = 'rotateY(-30deg) rotateX(3deg) scale(0.9)';
-							} else {
-								$el.style.transform = 'rotateY(-30deg) rotateX(3deg)';
-							}
-						} else {
-							if ($store.mobile.matches) {
-								$el.style.transform = 'rotateY(-20deg) rotateX(3deg) scale(0.9)';
-							} else {
-								$el.style.transform = 'rotateY(-20deg) rotateX(3deg)';
-							}
-						};
-
-						i = !i;
-					}
-
-					{{ if .animate }}
-						$el.classList.remove('animate');
-						$el.style.transition = 'transform 8.5s ease-in-out';
-
-						setTimeout(animate, 100);
-						interval = setInterval(animate, 8500);
-
-						$el.addEventListener('mouseenter', (ev) => {
-							hover = true;
-
-							{{ if .click }}
-								if (click || turning) {
-									return;
-								}
-							{{ end }}
-
-							clearInterval(interval);
-
-							$el.style.transition = 'transform 1.5s ease';
-							if ($store.mobile.matches) {
-								$el.style.transform = 'rotateY(-40deg) rotateX(3deg) scale(1)';
-							} else {
-								$el.style.transform = 'rotateY(-40deg) rotateX(3deg) scale(1.08)';
-							}
-						});
-
-						$el.addEventListener('mouseleave', (ev) => {
-							hover = false;
-
-							{{ if .click }}
-								if (click || turning) {
-									return;
-								}
-							{{ end }}
-
-							if ($store.mobile.matches) {
-								$el.style.transform = 'rotateY(-20deg) rotateX(3deg) scale(0.9)';
-							} else {
-								$el.style.transform = 'rotateY(-20deg) rotateX(3deg)';
-							}
-
-							setTimeout(() => {
-								if (hover) {
-									return;
-								}
-
-								i = true;
-
-								$el.style.transition = 'transform 8.5s ease-in-out';
-
-								setTimeout(animate, 100);
-								clearInterval(interval);
-								interval = setInterval(animate, 8500);
-							}, 1500);
-						});
-					{{ end }}
-
-					{{ if .click }}
-						$el.addEventListener('click', (ev) => {
-							click   = !click;
-							turning = true;
-
-							$el.style.transition = 'transform 1.5s ease';
-
-							if (click) {
-								if ($store.mobile.matches) {
-									$el.style.transform = 'rotateY(-160deg) rotateX(3deg) scale(0.9)';
-								} else {
-									$el.style.transform = 'rotateY(-160deg) rotateX(3deg) scale(1.125)';
-								}
-							} else {
-								if ($store.mobile.matches) {
-									$el.style.transform = 'rotateY(-20deg) rotateX(3deg) scale(0.9)';
-								} else {
-									$el.style.transform = 'rotateY(-20deg) rotateX(3deg)';
-								}
-
-								{{ if .animate }}
-									setTimeout(() => {
-										if (hover) {
-											return;
-										}
-
-										i       = true;
-										turning = false;
-
-										$el.style.transition = 'transform 8.5s ease-in-out';
-
-										setTimeout(animate, 100);
-										clearInterval(interval);
-										interval = setInterval(animate, 8500);
-									}, 1500);
-								{{ end }}
-							}
-						});
-					{{ end }}
-				}
-			}"
-		{{ end }}
+		class="book3d"
+		style="{{ printf "--book-width: %s; --ratio: %d / %d; --depth: %.3f; --cover: %s; --tex-pages: url('%s')" $width $front.Width $front.Height $depth $color $pages.RelPermalink | safeCSS }}"
 	>
-		<img
-			src="{{ $front.RelPermalink }}"
-			width="{{ $width }}"
-			height="{{ $height }}"
-			{{ if ne .size "large" }}
-				loading="lazy"
-			{{ end }}
-			alt="{{ .product.Title | safeHTML }}"
-			class="front"
-			style="background: {{ index $front.Colors 0 }};">
-		{{ if .click }}
-			<div class="back inline-front"></div>
-		{{ end }}
-		<div class="pages"></div>
-		<div class="back inline-back"></div>
-		{{ if .click }}
-			<img
-				{{ if eq .size "large" }}
-					src="{{ ((.product.Resources.GetMatch "back.*").Resize $size).RelPermalink }}"
-				{{ else }}
-					src="{{ ((.product.Resources.GetMatch "back.*").Fit $size).RelPermalink }}"
-				{{ end }}
-				width="{{ $width }}"
-				height="{{ $height }}"
-				loading="lazy"
-				alt="{{ .product.Title | safeHTML }}"
-				class="back">
-		{{ end }}
-		<div class="shadow"></div>
+		<div class="book3d-body">
+			<div class="book3d-cover">
+				<img
+					src="{{ $front.RelPermalink }}"
+					width="{{ $front.Width }}"
+					height="{{ $front.Height }}"
+					{{ if ne .size "large" }}
+						loading="lazy"
+					{{ end }}
+					alt="{{ .product.Title | safeHTML }}">
+			</div>
+			<i class="book3d-pages" aria-hidden="true"></i>
+			<i class="book3d-spine" aria-hidden="true"></i>
+			<i class="book3d-back" aria-hidden="true"></i>
+		</div>
 	</div>
 </div>
-

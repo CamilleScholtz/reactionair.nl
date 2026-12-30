@@ -3,17 +3,16 @@
 		{{/* De hoofdcategorie (`boeken`, `stickers`, ...), ook voor producten in een subcategorie. */}}
 		{{ $section := .Params.category | default (path.BaseName (index .Ancestors 0).Path) }}
 
-		<aside class="flex justify-center items-center md:h-[calc(100vh-101px-101px-80px-80px)] [&_.book-container]:before:content-['\201C'] [&_.book-container]:before:absolute [&_.book-container]:before:text-accent-bg [&_.book-container]:before:italic [&_.book-container]:before:font-bold [&_.book-container]:before:pointer-events-none max-md:[&_.book-container]:before:text-[500px] max-md:[&_.book-container]:before:-left-[30vw] max-md:[&_.book-container]:before:-mt-[110px] md:[&_.book-container]:before:text-[600px] md:[&_.book-container]:before:-ml-[140px] md:[&_.book-container]:before:-top-[210px]">
+		<aside class="flex justify-center items-center md:h-[calc(100vh-101px-101px-80px-80px)] md:min-h-[440px] [&_.book-container]:before:content-['\201C'] [&_.book-container]:before:absolute [&_.book-container]:before:text-accent-bg [&_.book-container]:before:italic [&_.book-container]:before:font-bold [&_.book-container]:before:pointer-events-none max-md:[&_.book-container]:before:text-[500px] max-md:[&_.book-container]:before:-left-[30vw] max-md:[&_.book-container]:before:-mt-[110px] md:[&_.book-container]:before:text-[600px] md:[&_.book-container]:before:-ml-[140px] md:[&_.book-container]:before:-top-[210px]">
 			{{ $back := .Resources.GetMatch "back.*" }}
 
 			{{ if eq $section "boeken" }}
-				{{ partial "shop/products/book.html" (dict
-					"size"    "large"
-					"product" .
-					"animate" true
-					"click"   (not (eq $back nil))
-					"hover"   (eq $back nil)
-				) }}
+				<div class="book3d-stage flex items-center justify-center w-full max-md:h-[120vw] max-md:max-h-[560px] md:h-full md:max-h-[620px]" data-book3d="{{ partial "shop/products/book-data.html" . | jsonify }}">
+					{{ partial "shop/products/book.html" (dict
+						"size"    "large"
+						"product" .
+					) }}
+				</div>
 			{{ else }}
 				{{ partial "shop/products/miscellany.html" (dict
 					"size"    "large"
@@ -88,7 +87,9 @@
 				</div>
 			</section>
 
-			<section class="border-t border-dashed border-border mt-10 pt-[30px]" data-pagefind-ignore="all">
+			{{/* Zonder "all": de tekst blijft uit de zoekindex, maar de filters hierin (taal,
+			     uitgeverij, formaat) tellen wel mee. */}}
+			<section class="border-t border-dashed border-border mt-10 pt-[30px]" data-pagefind-ignore>
 				{{ if eq $section "boeken" }}
 					<table class="w-full [&_tr]:h-[40px] [&_th]:text-left [&_td]:italic [&_td_a]:[font-size:unset] [&_td_span]:inline-block [&_td_span]:max-w-[250px] [&_td_span]:overflow-hidden [&_td_span]:text-ellipsis [&_td_span]:whitespace-nowrap max-md:[&_th]:block max-md:[&_td]:block max-md:[&_th:nth-child(odd)]:w-full max-md:[&_td:nth-child(odd)]:w-full max-md:[&_td]:mb-2.5">
 						<tr>
@@ -157,4 +158,10 @@
 			"review"  true
 		) }}
 	</div>
+
+	{{ if eq $section "boeken" }}
+		{{ with resources.Get "js/book3d.js" | js.Build (dict "minify" true "target" "es2020" "format" "esm") | fingerprint }}
+			<script type="module" src="{{ .RelPermalink }}"></script>
+		{{ end }}
+	{{ end }}
 {{ end }}

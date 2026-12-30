@@ -1,7 +1,7 @@
 {{ define "main" }}
 	<div
 		id="product-list"
-		class="grid md:gap-[100px] md:grid-cols-[var(--avg-width)_auto] md:mx-auto md:mt-[60px] md:max-w-[1280px] md:!w-[90%]"
+		class="grid md:gap-[50px] md:grid-cols-[minmax(0,1fr)_240px] md:mx-auto md:mt-[60px] md:!w-[90%]"
 		x-data="{
 			pagefind: null,
 			open:     false,
@@ -57,8 +57,10 @@
 					return this.matches = [];
 				}
 
+				{{/* Een gewone kopie: Pagefind stuurt de filters naar een worker, en Alpines Proxy
+				     laat zich niet klonen. */}}
 				const search = await this.pagefind.search(null, {
-					filters: this.active
+					filters: { ...this.active }
 				});
 
 				this.matches = await Promise.all(search.results.slice(this.page * 10 - 10, this.page * 10).map(r => r.data()));
@@ -188,7 +190,7 @@
 			<div>
 				<div class="text-[16px] italic mb-[5px]">Taal:</div>
 
-				<div class="inline-flex gap-2.5 mb-5">
+				<div class="inline-flex flex-wrap gap-2.5 mb-5">
 					<template x-for="(amount, name) in filters.language">
 						{{ partial "components/pill" (dict
 							"text"  "..."
@@ -201,7 +203,7 @@
 			<div>
 				<div class="text-[16px] italic mb-[5px]">Formaat:</div>
 
-				<div class="inline-flex gap-2.5 mb-5">
+				<div class="inline-flex flex-wrap gap-2.5 mb-5">
 					<template x-for="(amount, name) in filters.format">
 						{{ partial "components/pill" (dict
 							"attrs" "x-text=\"name + (amount > 0 ? ` (${amount})` : '')\" :class=\"{ 'bg-accent-bg': active.format === name, 'pointer-events-none text-border': !amount }\" @click=\"amount && activate('format', active.format !== name ? name : '')\""

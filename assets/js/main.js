@@ -10,6 +10,10 @@ import focus from '@alpinejs/focus'
 import wavesurfer from 'wavesurfer.js';
 import currency from 'currency.js';
 
+import { initTilt } from './book-tilt.js';
+
+initTilt();
+
 Alpine.plugin(persist);
 Alpine.plugin(mask);
 Alpine.plugin(collapse);

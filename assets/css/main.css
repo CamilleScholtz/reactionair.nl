@@ -377,7 +377,7 @@ button {
 }
 
 
-/* ── 3D Book component ─────────────────────────────────────────────── */
+/* ── 3D-artikel (stickers, boekenleggers) ──────────────────────────── */
 
 .book-container {
 	perspective: 650px;
@@ -405,17 +405,6 @@ button {
 	-webkit-user-drag: none;
 }
 
-.book-container .book .pages {
-	background: repeating-linear-gradient(to right, #FFF9F6, #E1C8A4 4.75px);
-	border-radius: 2px;
-	height: calc(var(--height) - 6px);
-	left: 0;
-	position: absolute;
-	top: 3px;
-	transform: translateX(calc(var(--width) - var(--thickness) - (var(--width) / 100 * 1.5))) rotateY(90deg);
-	width: calc(var(--thickness) * 1.95);
-}
-
 .book-container .book .back {
 	background-color: #5C3020;
 	border-radius: 0 1.5px 1.5px 0;
@@ -427,14 +416,6 @@ button {
 	transform: translateZ(calc((-1 * var(--thickness)) - 2px)) scaleX(-1);
 	width: var(--width);
 	-webkit-user-drag: none;
-}
-
-.book-container .book .back.inline-front {
-	transform: translateZ(calc(var(--thickness) - 0.1px)) !important;
-}
-
-.book-container .book .back.inline-back {
-	transform: translateZ(calc((-1 * var(--thickness)) - 0.1px)) !important;
 }
 
 .book-container .book .shadow {
@@ -466,6 +447,172 @@ button {
 	}
 	.book-container .book.hover:hover {
 		transform: rotateY(-40deg) rotateX(3deg) scale(1.08);
+	}
+}
+
+/* ── 3D-boek ───────────────────────────────────────────────────────── */
+
+/* De maten volgen uit de breedte van .book3d (cqi), de dikte uit --depth (deel van de breedte).
+   --ry en --rx draaien het boek, --lx en --ly zetten het licht (book-tilt.js). */
+.book3d {
+	--ry: -27deg;
+	--rx: 4deg;
+	--lx: 25%;
+	--ly: 15%;
+	container-type: inline-size;
+	margin: 0 auto;
+	perspective: 900px;
+	perspective-origin: 80% 30%;
+	position: relative;
+	width: var(--book-width);
+}
+
+.book3d::before {
+	background: radial-gradient(closest-side, rgba(90, 51, 0, 0.35), rgba(90, 51, 0, 0));
+	border-radius: 50%;
+	bottom: -3.5%;
+	content: '';
+	filter: blur(4px);
+	height: 9%;
+	left: 4%;
+	position: absolute;
+	right: -6%;
+	transform: translateX(calc(var(--ry) / 1deg * -0.25px));
+}
+
+.book3d-body {
+	aspect-ratio: var(--ratio);
+	position: relative;
+	transform: rotateX(var(--rx)) rotateY(var(--ry));
+	transform-style: preserve-3d;
+	transition: transform 1.1s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* Met de muis erboven draait het boek rustig mee; bij het verlaten draait het nog trager terug. */
+.book3d.is-tilting .book3d-body {
+	transition-duration: 0.7s;
+}
+
+.book3d-body > * {
+	backface-visibility: hidden;
+	position: absolute;
+}
+
+.book3d-cover {
+	background: var(--cover);
+	border-radius: 1px 2px 2px 1px;
+	box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.18);
+	inset: 0;
+	overflow: hidden;
+	transform: translateZ(calc(var(--depth) * 50cqi));
+}
+
+.book3d-cover img {
+	display: block;
+	height: 100%;
+	object-fit: cover;
+	width: 100%;
+	-webkit-user-drag: none;
+}
+
+/* Een groef langs de rug, en een lichte plek die met de muis meegaat. */
+.book3d-cover::before,
+.book3d-cover::after {
+	content: '';
+	inset: 0;
+	pointer-events: none;
+	position: absolute;
+}
+
+.book3d-cover::before {
+	background: linear-gradient(90deg, rgba(0, 0, 0, 0.26) 0, rgba(255, 255, 255, 0.2) 2.2%, rgba(0, 0, 0, 0.2) 4%, rgba(255, 255, 255, 0.08) 6%, transparent 9%);
+	mix-blend-mode: hard-light;
+}
+
+.book3d-cover::after {
+	background: radial-gradient(farthest-corner at var(--lx) var(--ly), rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.05) 45%, rgba(0, 0, 0, 0.16));
+	mix-blend-mode: soft-light;
+}
+
+.book3d-pages {
+	background: #EFE6D2 var(--tex-pages, none) center / 100% 100%;
+	bottom: 1.2%;
+	box-shadow: inset 4px 0 6px rgba(0, 0, 0, 0.25), inset -2px 0 3px rgba(0, 0, 0, 0.2);
+	left: calc(100% - var(--depth) * 50cqi + 0.5cqi);
+	top: 1.2%;
+	transform: rotateY(90deg);
+	width: calc(var(--depth) * 100cqi - 2cqi);
+}
+
+.book3d-spine {
+	background: linear-gradient(90deg, rgba(0, 0, 0, 0.3), rgba(255, 255, 255, 0.08) 30%, rgba(0, 0, 0, 0.08) 70%, rgba(0, 0, 0, 0.34)), var(--cover);
+	bottom: 0;
+	left: calc(var(--depth) * -50cqi);
+	top: 0;
+	transform: rotateY(-90deg);
+	width: calc(var(--depth) * 100cqi);
+}
+
+.book3d-back {
+	background: var(--cover);
+	inset: 0;
+	transform: rotateY(180deg) translateZ(calc(var(--depth) * 50cqi));
+}
+
+/* Op de productpagina ligt het canvas van book3d.js over het CSS-boek, met wat ruimte opzij. */
+.book3d-stage {
+	position: relative;
+}
+
+.book3d-stage canvas {
+	cursor: grab;
+	height: calc(100% + 60px);
+	inset: -40px -40px -20px;
+	/* De schaduw loopt aan de randen van het canvas zacht weg. */
+	mask-composite: intersect;
+	mask-image: linear-gradient(to right, transparent, #000 4%, #000 90%, transparent), linear-gradient(to bottom, transparent, #000 4%, #000 88%, transparent);
+	opacity: 0;
+	position: absolute;
+	touch-action: pan-y;
+	transition: opacity 0.6s;
+	width: calc(100% + 80px);
+}
+
+.book3d-stage canvas:active {
+	cursor: grabbing;
+}
+
+.book3d-stage.is-3d canvas {
+	opacity: 1;
+}
+
+.book3d-stage.is-3d .book3d {
+	opacity: 0;
+	transition: opacity 0.3s;
+}
+
+.book3d-open {
+	background: transparent;
+	border: 1px dashed var(--border-color);
+	border-radius: 9999px;
+	bottom: 0;
+	color: var(--accent-color);
+	cursor: pointer;
+	font-family: inherit;
+	font-size: 16px !important;
+	font-style: italic;
+	height: 42px;
+	left: 50%;
+	line-height: 40px !important;
+	padding: 0 15px;
+	position: absolute;
+	transform: translateX(-50%);
+}
+
+@media (max-width: 1024px) {
+	.book3d-stage canvas {
+		inset: -40px -20px -20px;
+		width: calc(100% + 40px);
 	}
 }
 

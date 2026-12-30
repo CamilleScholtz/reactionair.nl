@@ -5,7 +5,7 @@
 
 {{- $wrapperClass := "font-sc italic mb-5" -}}
 {{- if .cartPage -}}
-	{{- $wrapperClass = "flex flex-row-reverse items-center justify-end gap-5 font-sc italic mb-5" -}}
+	{{- $wrapperClass = "flex max-md:flex-col max-md:gap-2.5 md:flex-row-reverse md:items-center md:justify-end md:gap-5 font-sc italic mb-5" -}}
 {{- else if .checkout -}}
 	{{- $wrapperClass = "grid grid-cols-[max-content_max-content] font-sc italic mb-5" -}}
 {{- end -}}

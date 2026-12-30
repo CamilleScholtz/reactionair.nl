@@ -1,6 +1,6 @@
 {{ define "main" }}
 	<div
-		class="grid md:gap-[100px] md:grid-cols-[var(--avg-width)_auto] md:mx-auto md:mt-[60px] md:max-w-[1280px] md:!w-[90%]"
+		class="grid md:gap-[40px] md:grid-cols-[minmax(0,1fr)_240px] md:mt-[60px]"
 		x-data="{
 			url:   new URL(window.location.href),
 			order: null,
@@ -41,7 +41,7 @@
 			}
 		}"
 	>
-		<ul class="list-none gap-0 p-0 [&_li]:grid-cols-[100px_auto] [&_li]:p-0 [&_.book-container]:[transform:scale(0.5)] md:[&_li>div:last-child]:grid md:[&_li>div:last-child]:gap-2.5 md:[&_li>div:last-child]:grid-cols-[1fr_1fr] md:[&_li>div:last-child]:justify-between md:[&_li>div:last-child]:w-full">
+		<ul class="list-none gap-0 p-0 [&_li]:grid-cols-[100px_minmax(0,1fr)] max-md:[&_li]:gap-5 [&_li]:p-0 [&_.book-container]:[transform:scale(0.5)] md:[&_li>div:last-child]:grid md:[&_li>div:last-child]:gap-2.5 md:[&_li>div:last-child]:grid-cols-[minmax(0,1fr)_auto] md:[&_li>div:last-child]:justify-between md:[&_li>div:last-child]:w-full">
 			<div
 				class="mt-[100px] text-center"
 				x-cloak

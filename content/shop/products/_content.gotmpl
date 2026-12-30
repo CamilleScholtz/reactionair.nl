@@ -249,14 +249,15 @@
 		"params"  $params
 	) }}
 
-	{{/* De eerste afbeelding is de voorkant, de tweede (als die er is) de achterkant. */}}
+	{{/* De eerste afbeelding is de voorkant, de tweede (als die er is) de achterkant, en een derde is
+	     de rug als die staand en langwerpig is (titel van kop naar staart). */}}
 	{{ $images := $product.images | default slice }}
 	{{ if and (not $images) $product.image }}
 		{{ $images = slice $product.image }}
 	{{ end }}
 
-	{{ range $index, $image := first 2 $images }}
-		{{ $name := cond (eq $index 0) "front" "back" }}
+	{{ range $index, $image := first 3 $images }}
+		{{ $name := index (slice "front" "back" "spine") $index }}
 		{{ $url  := $image.url }}
 		{{ if hasPrefix $url "/" }}
 			{{ $url = printf "%s%s" $origin $url }}
@@ -266,6 +267,10 @@
 			{{ with .Err }}
 				{{ errorf "Unable to get remote resource %s: %s" $url . }}
 			{{ else with .Value }}
+				{{ if and (eq $name "spine") (lt .Height (mul 3 .Width)) }}
+					{{ continue }}
+				{{ end }}
+
 				{{ $.AddResource (dict
 					"path" (printf "%s/%s.%s" $path $name .MediaType.SubType)
 					"content" (dict

@@ -6,7 +6,6 @@
 			{{ partialCached "shop/products/book.html" (dict
 				"size"    "small"
 				"product" .product
-				"hover"	  true
 			) "small" .product.Params.id }}
 		{{ else }}
 			{{ partialCached "shop/products/miscellany.html" (dict

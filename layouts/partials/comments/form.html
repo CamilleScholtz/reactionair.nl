@@ -18,10 +18,10 @@
 		></textarea>
 
 		{{ if .review }}
-			<input class="w-full" type="email" id="email" name="email" required spellcheck="false" placeholder="Uw e-mailadres (wordt niet getoond)"/>
+			<input class="float-none w-full" type="email" id="email" name="email" required spellcheck="false" placeholder="Uw e-mailadres (wordt niet getoond)"/>
 		{{ end }}
 
-		<span class="grid {{ cond .review "grid-cols-[auto_calc(193px+10px)_50px]" "grid-cols-[auto_50px]" }}">
+		<span class="grid {{ cond .review "grid-cols-[minmax(0,1fr)_50px] max-md:[&>input]:col-span-2 md:grid-cols-[minmax(0,1fr)_calc(193px+10px)_50px]" "grid-cols-[minmax(0,1fr)_50px]" }}">
 			<input class="w-full" type="text" id="author" name="author" required spellcheck="false" placeholder="Uw naam"/>
 			{{ if .review }}
 				<span
