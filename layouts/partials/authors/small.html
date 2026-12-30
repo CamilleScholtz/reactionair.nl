@@ -5,7 +5,7 @@
 		<h2 class="text-[42px] leading-[48px]">{{ .author.Title | safeHTML }}</h2>
 		<small class="text-[16px]">{{ .author.Params.keyword }}</small>
 
-		<p class="mt-[30px]">{{ .author.Params.description }}</p>
+		<p class="mt-[30px]">{{ .author.Description }}</p>
 
 		<a href="/auteurs/{{ urlize (.author.Title | safeHTML) }}/" class="text-accent font-sc text-[16px] mt-[30px] lowercase tracking-[0.1px]">Zie artikelen...</a>
 	</div>

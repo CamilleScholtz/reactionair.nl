@@ -6,7 +6,7 @@
 		<div class="max-md:border-b max-md:border-dashed max-md:border-border max-md:mb-[40px] max-md:pb-[20px] max-md:text-center">
 			{{ with site.GetPage (printf "column/%s" (urlize $.term)) }}
 				{{ partial "components/section-heading" (dict "text" .Params.heading "class" "max-md:mb-[10px] md:mt-[5px]") }}
-				<small class="block text-muted text-[14px] leading-[1.4] md:mt-[10px]">{{ .Params.description }}</small>
+				<small class="block text-muted text-[14px] leading-[1.4] md:mt-[10px]">{{ .Description }}</small>
 			{{ end }}
 		</div>
 	</div>

@@ -8,7 +8,7 @@
 	<channel>
 		<title>Reactionair.nl{{ if ne .Kind "home "}} - {{ .Title | safeHTML }}{{ end }}</title>
 		<link>{{ .Permalink }}</link>
-		<description>{{ .Params.description }}</description>
+		<description>{{ .Description }}</description>
 		<language>{{ site.Language.Locale }}</language>
 		<managingEditor>contact@reactionair.nl</managingEditor>
 		<lastBuildDate>{{ .Date.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</lastBuildDate>
@@ -18,7 +18,7 @@
 				<link>{{ .Permalink }}</link>
 				<pubDate>{{ .Params.date.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</pubDate>
 				<author>{{ delimit .Params.authors ", " ", "  }}</author>
-				<description>{{ .Params.chapeau | default .Params.description | default (.Summary | plainify) }}</description>
+				<description>{{ .Params.chapeau | default .Description | default (.Summary | plainify) }}</description>
 				{{ if .Params.copyrightFree }}
 					{{ with .Resources.GetMatch "image.*" }}
 						<image>

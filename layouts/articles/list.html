@@ -10,7 +10,7 @@
 	{{ partial "lists/head.html" (dict
 		"kicker"      (printf "archief<i>·</i>%d artikelen sinds %v" (len $all) $since)
 		"title"       .Title
-		"description" .Params.description
+		"description" .Description
 		"border"      false
 	) }}
 

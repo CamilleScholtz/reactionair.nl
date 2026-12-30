@@ -1,5 +1,5 @@
 <meta property="og:title" content="{{ .Title | safeHTML }}">
-<meta property="og:description" content="{{ cond (isset .Params "subtitle") .Params.subtitle .Params.description }}">
+<meta property="og:description" content="{{ cond (isset .Params "subtitle") .Params.subtitle .Description }}">
 <meta property="og:url" content="{{ .Permalink }}">
 
 {{ if eq .Type "articles" }}

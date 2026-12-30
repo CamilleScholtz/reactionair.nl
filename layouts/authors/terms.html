@@ -9,7 +9,7 @@
 	{{ partial "lists/head.html" (dict
 		"kicker"      (printf "auteurs<i>·</i>%d schrijvers" $n)
 		"title"       .Title
-		"description" .Params.description
+		"description" .Description
 	) }}
 
 	{{ range $group := slice (dict "label" "auteurs" "pages" $real) (dict "label" "pseudoniemen" "pages" $pseu) }}

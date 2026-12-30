@@ -1,7 +1,7 @@
 <head>
 	<title>{{ .Title | safeHTML }}</title>
 
-	<meta name="description" content="{{ if isset .Params "description" }}{{ .Params.description }}{{ else }}{{ .Params.subtitle }} - {{ .Summary }}{{ end }}">
+	<meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ .Params.subtitle }} - {{ .Summary }}{{ end }}">
 	{{ if and (eq .Kind "page") (eq .Type "articles") }}
 		<meta name="author" content="{{ delimit .Params.authors ", " }}">
 	{{ end }}

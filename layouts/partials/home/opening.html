@@ -17,7 +17,7 @@
 	{{ end }}
 
 	{{/* De chapeau: de chapeau als die er is, anders de beschrijving of het begin van de tekst. */}}
-	{{ $chapeau := $a.Params.chapeau | default $a.Params.description | default ($a.Summary | plainify | truncate 280) }}
+	{{ $chapeau := $a.Params.chapeau | default $a.Description | default ($a.Summary | plainify | truncate 280) }}
 	<p class="[text-wrap:pretty] mt-3.5 max-md:text-[18px] max-md:leading-[1.45] md:text-[21px] md:leading-[1.42]">{{ $chapeau | safeHTML }}</p>
 
 	<div class="font-sc text-muted mt-[22px] text-[15.5px] tracking-[0.4px]">

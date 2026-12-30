@@ -6,7 +6,7 @@
 {{ partial "lists/head.html" (dict
 	"kicker"      (printf "thema<i>·</i>%d artikelen" (len $pages))
 	"title"       (.Params.heading | default .Title)
-	"description" .Params.description
+	"description" .Description
 ) }}
 
 <div class="grid md:grid-cols-[2.05fr_1fr] md:gap-[30px]">

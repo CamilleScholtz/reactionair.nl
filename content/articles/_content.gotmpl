@@ -23,12 +23,13 @@
 	{{ end }}
 
 	{{ $.AddPage (dict
-		"kind"    .kind
-		"path"    .path
-		"title"   .title
-		"content" .content
-		"params"  $params
-		"dates"   (dict
+		"kind"        .kind
+		"path"        .path
+		"title"       .title
+		"description" ($params.description | default "")
+		"content"     .content
+		"params"      $params
+		"dates"       (dict
 			"publishDate" (time.AsTime .date)
 		)
 	) }}

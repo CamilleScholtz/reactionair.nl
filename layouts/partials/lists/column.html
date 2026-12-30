@@ -12,7 +12,7 @@
 {{ partial "lists/head.html" (dict
 	"kicker"      (printf "column<i>·</i>%d stukken" (len $pages))
 	"title"       (.Params.heading | default .Title)
-	"description" .Params.description
+	"description" .Description
 ) }}
 
 <div class="grid md:grid-cols-[2.05fr_1fr] md:gap-[30px]">
@@ -43,7 +43,7 @@
 						{{ with .Params.keyword }}<p class="italic text-muted !text-[15px]">{{ . }}</p>{{ end }}
 					</div>
 				</div>
-				{{ with .Params.description }}<p class="!text-[15px] !leading-[1.45] mt-3">{{ . | truncate 160 }}</p>{{ end }}
+				{{ with .Description }}<p class="!text-[15px] !leading-[1.45] mt-3">{{ . | truncate 160 }}</p>{{ end }}
 				<a href="{{ .RelPermalink }}" class="inline-block text-accent font-sc text-[15px] tracking-[0.5px] lowercase mt-3">alle {{ len .Pages }} artikelen →</a>
 			</div>
 		{{ end }}

@@ -20,7 +20,7 @@
 		{{ end }}
 	{{ end }}
 
-	{{ $chapeau := .Params.chapeau | default .Params.description | default (.Summary | plainify | truncate 280) }}
+	{{ $chapeau := .Params.chapeau | default .Description | default (.Summary | plainify | truncate 280) }}
 	{{ $image   := .Resources.GetMatch "image.*" }}
 
 	<article class="max-md:w-[calc(100vw-40px)] md:pt-[34px]" data-pagefind-body>
@@ -52,7 +52,7 @@
 										<p class="text-muted text-[14px]">{{ with $a.Params.keyword }}{{ . }} · {{ end }}{{ $count }} {{ cond (eq $count 1) "artikel" "artikelen" }}</p>
 									</div>
 								</div>
-								{{ with $a.Params.description }}
+								{{ with $a.Description }}
 									<p class="font-serif normal-case tracking-normal text-muted !text-[15px] !leading-[1.5] line-clamp-3 mt-3">{{ . }}</p>
 								{{ end }}
 								<p class="mt-2 text-[15px]"><a href="{{ $a.RelPermalink }}" class="text-accent hover:underline">alle stukken van {{ $last }} →</a></p>

@@ -13,10 +13,11 @@
 
 {{ range $data }}
 	{{ $.AddPage (dict
-		"kind"    .kind
-		"path"    .path
-		"title"   .title
-		"params"  .params
+		"kind"        .kind
+		"path"        .path
+		"title"       .title
+		"description" (.params.description | default "")
+		"params"      .params
 	) }}
 
 	{{ $item := . }}

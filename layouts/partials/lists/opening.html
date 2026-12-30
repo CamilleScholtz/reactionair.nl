@@ -17,7 +17,7 @@
 
 		{{ partial "components/byline.html" (dict "article" $a "class" "!mt-2") }}
 
-		{{ $chapeau := $a.Params.chapeau | default $a.Params.description | default ($a.Summary | plainify | truncate 200) }}
+		{{ $chapeau := $a.Params.chapeau | default $a.Description | default ($a.Summary | plainify | truncate 200) }}
 		<p class="!text-[18px] !leading-[1.5] mt-3">{{ $chapeau | safeHTML }} <a href="{{ $a.RelPermalink }}" class="text-accent whitespace-nowrap">→</a></p>
 	</div>
 

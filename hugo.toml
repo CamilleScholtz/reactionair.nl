@@ -6,7 +6,6 @@ DefaultContentLanguage = "nl"
 
 removePathAccents    = true
 enableRobotsTXT      = true
-cleanDestinationDir  = true
 capitalizeListTitles = false
 pluralizeListTitles  = false
 
@@ -109,6 +108,8 @@ pluralizeListTitles  = false
 
 [build]
 	noJSConfigInAssets = true
+	[build.cleanDestinationDir]
+		enable = true
 	[build.buildStats]
 		enable = true
 	[[build.cachebusters]]
