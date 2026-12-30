@@ -4,12 +4,12 @@
 
 import {
 	BoxGeometry, CanvasTexture, Color, DirectionalLight, Group, HemisphereLight, MathUtils, Mesh,
-	MeshStandardMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PlaneGeometry,
-	PMREMGenerator, Scene, ShadowMaterial, SRGBColorSpace, WebGLRenderer,
+	MeshStandardMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Scene,
+	SRGBColorSpace, WebGLRenderer,
 } from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
-import { fontsReady, loadImage, spineArt, titlePage } from './book-art.js';
+import { coverArt, fontsReady, loadImage, spineArt, titlePage } from './book-art.js';
 
 const root = document.querySelector('[data-book3d]');
 const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -34,6 +34,7 @@ async function start(root) {
 	scene.environmentIntensity = 0.6;
 	scene.add(new HemisphereLight(0xffffff, 0xb36500, 0.5));
 
+	/* De schaduw valt alleen op het boek zelf, bijvoorbeeld van de open voorkant op de titelpagina. */
 	const sun = new DirectionalLight(0xfff6ea, 2.1);
 	sun.position.set(-2.2, 3.2, 4.5);
 	sun.castShadow = true;
@@ -44,12 +45,6 @@ async function start(root) {
 
 	const book = buildBook(data, images, renderer);
 	scene.add(book.group);
-
-	/* De "wand": alleen de schaduw, het vel van de site is gewoon CSS achter het canvas. */
-	const wall = new Mesh(new PlaneGeometry(12, 12), new ShadowMaterial({ opacity: 0.16, color: 0x5a3300 }));
-	wall.position.z    = -book.depth / 2 - 0.22;
-	wall.receiveShadow = true;
-	scene.add(wall);
 
 	const camera = new PerspectiveCamera(26, 1, 0.1, 50);
 	camera.position.set(0.35, 0.25, 5);
@@ -79,10 +74,10 @@ async function start(root) {
 		camera.aspect = width / height;
 
 		const view = 2 * Math.tan(MathUtils.degToRad(camera.fov / 2));
-		distance.closed = Math.max((book.height + 0.7) / view, 1.7 / camera.aspect / view);
-		distance.open   = Math.max((book.height + 0.7) / view, 2.35 / camera.aspect / view);
+		distance.closed = Math.max((book.height + 0.55) / view, 1.6 / camera.aspect / view);
+		distance.open   = Math.max((book.height + 0.55) / view, 2.35 / camera.aspect / view);
 
-		/* Iets omhoog, zodat onder het boek plaats is voor de schaduw en de knop. */
+		/* Iets omhoog, zodat onder het boek plaats is voor de knop. */
 		camera.setViewOffset(width, height, 0, height * 0.05, width, height);
 		wake();
 	}
@@ -210,23 +205,29 @@ function buildBook(data, images, renderer) {
 	const overhang = 0.004;
 
 	const anisotropy = renderer.capabilities.getMaxAnisotropy();
-	const texture    = (source) => {
+	const texture    = (source, srgb = true) => {
 		const map = new CanvasTexture(source);
-		map.colorSpace = SRGBColorSpace;
+		if (srgb) {
+			map.colorSpace = SRGBColorSpace;
+		}
 		map.anisotropy = anisotropy;
 
 		return map;
+	};
+
+	const cover = (source, roughness, mirror = false) => {
+		const art = coverArt(source, H, mirror);
+
+		return new MeshStandardMaterial({ map: texture(art.color), bumpMap: texture(art.bump, false), bumpScale: 3, roughness });
 	};
 
 	const spine = spineArt(images, data, D / H);
 	const color = new Color(spine.color);
 
 	const edge          = new MeshStandardMaterial({ color: color.clone().multiplyScalar(0.8), roughness: 0.55 });
-	const frontMaterial = new MeshStandardMaterial({ map: texture(images.front), roughness: 0.38 });
+	const frontMaterial = cover(images.front, 0.38);
 	const spineMaterial = new MeshStandardMaterial({ map: texture(spine.canvas), roughness: 0.45 });
-	const backMaterial  = images.back
-		? new MeshStandardMaterial({ map: texture(images.back), roughness: 0.42 })
-		: new MeshStandardMaterial({ color, roughness: 0.42 });
+	const backMaterial  = cover(images.back || spine.color, 0.42, true);
 	const endpaper      = new MeshStandardMaterial({ color: 0xf3ecdc, map: texture(images.paper), roughness: 0.95 });
 
 	/* Papier: opzij de bladrand, boven en onder dezelfde rand een kwartslag gedraaid. */
@@ -275,7 +276,6 @@ function buildBook(data, images, renderer) {
 
 	return {
 		group:  outer,
-		depth:  D,
 		height: H,
 
 		/* Opengeslagen schuift het boek op, zodat voorkant en titelpagina samen in het midden staan. */

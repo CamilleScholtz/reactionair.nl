@@ -568,9 +568,6 @@ button {
 	cursor: grab;
 	height: calc(100% + 60px);
 	inset: -40px -40px -20px;
-	/* De schaduw loopt aan de randen van het canvas zacht weg. */
-	mask-composite: intersect;
-	mask-image: linear-gradient(to right, transparent, #000 4%, #000 90%, transparent), linear-gradient(to bottom, transparent, #000 4%, #000 88%, transparent);
 	opacity: 0;
 	position: absolute;
 	touch-action: pan-y;

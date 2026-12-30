@@ -135,6 +135,41 @@ function spineText(ctx, w, h, book, ink) {
 	ctx.restore();
 }
 
+/* Een kant van de omslag met de groef waar het karton langs de rug scharniert, zoals bij het CSS-boek:
+   schaduw en licht in `color`, dezelfde groef als reliëf in `bump`. `source` is een beeld of een
+   kleur; bij de achterkant (`mirror`) zit de rug rechts. */
+export function coverArt(source, ratio, mirror = false, w = 1024) {
+	const h     = Math.round(w * ratio);
+	const color = sheet(w, h);
+	const bump  = sheet(w, 4);
+
+	const groove = (ctx, height, stops) => {
+		const fill = mirror ? ctx.createLinearGradient(w, 0, 0, 0) : ctx.createLinearGradient(0, 0, w, 0);
+		stops.forEach(([at, value]) => fill.addColorStop(at, value));
+		ctx.fillStyle = fill;
+		ctx.fillRect(0, 0, w, height);
+	};
+
+	let ctx = color.getContext('2d');
+	if (typeof source === 'string') {
+		ctx.fillStyle = source;
+		ctx.fillRect(0, 0, w, h);
+	} else {
+		ctx.imageSmoothingQuality = 'high';
+		ctx.drawImage(source, 0, 0, w, h);
+	}
+	ctx.globalCompositeOperation = 'hard-light';
+	groove(ctx, h, [
+		[0, 'rgba(0, 0, 0, .26)'], [0.022, 'rgba(255, 255, 255, .2)'], [0.04, 'rgba(0, 0, 0, .3)'],
+		[0.06, 'rgba(255, 255, 255, .12)'], [0.09, 'rgba(255, 255, 255, 0)'],
+	]);
+
+	ctx = bump.getContext('2d');
+	groove(ctx, 4, [[0, '#bbb'], [0.022, '#fff'], [0.04, '#555'], [0.062, '#fff'], [1, '#fff']]);
+
+	return { color, bump };
+}
+
 /* De titelpagina: schrijver, titel, ondertitel en jaar, gecentreerd zoals in een oud boek. */
 export function titlePage(book, paper, ratio, w = 1024) {
 	const h       = Math.round(w * ratio);
